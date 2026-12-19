@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>    </title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        warm: {
+                            bg: '#f5f5f5',
+                            surface: '#ffffff',
+                            border: '#e5e5e5',
+                            text: '#111111',
+                            muted: '#6b6b6b',
+                            accent: 'var(--accent)',
+                            'accent-hover': 'var(--accent-hover)',
+                            'accent-soft': 'var(--accent-soft)',
+                        }
+                    },
+                    boxShadow: {
+                        soft: '0 10px 30px -10px rgba(0, 0, 0, 0.08)',
+                        card: '0 4px 16px -4px rgba(0, 0, 0, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --accent: #111111;
+            --accent-hover: #2d2d2d;
+            --accent-soft: #efefef;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #111111;
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            overflow-x: hidden;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        body::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        /* スクロールバー非表示（スクロール機能は維持） */
+        .no-scrollbar,
+        * {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar,
+        *::-webkit-scrollbar {
+            display: none;
+        }
+        /* 紙吹雪アニメーション */
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: 0;
+            width: 10px;
+            height: 14px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 100;
+            animation: confetti-fall linear forwards;
+        }
+        /* テーマカラー選択リング */
+        .color-swatch.active {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #111111;
+        }
+        /* トースト表示 */
+        @keyframes toast-in {
+            0% { transform: translate(-50%, 16px); opacity: 0; }
+            100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: toast-in 0.25s ease-out forwards;
+        }
+        /* 入力欄の数値スピンボタンをスッキリさせる */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 1. 最上部のステータスバナー -->
+    <div id="top-mode-banner" class="bg-neutral-900 border-b border-neutral-800 text-neutral-100 text-xs sm:text-sm font-bold text-center py-2 px-4 tracking-wide">
+        オンライン共有に接続中...
+    </div>
+
+    <!-- 2. ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-warm-border">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span id="header-icon" class="w-9 h-9 rounded-full bg-warm-accent text-white flex items-center justify-center text-sm font-black shadow-sm shrink-0 overflow-hidden">推</span>
+                <div class="min-w-0">
+                    <h1 id="header-title" class="text-base sm:text-lg font-black text-warm-text truncate leading-tight">
+                        推しスパチャランキング
+                    </h1>
+                    <p id="header-status" class="text-[11px] font-bold text-warm-muted truncate leading-tight">
+                        いつでも気軽にスパチャOK
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-warm-bg text-warm-muted border border-warm-border">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="sync-status-text">接続中...</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-8">
+
+        <!-- 3. 【一番上・画面の約3分の2に表示】推しスパチャランキング（縦スクロール） -->
+        <section id="ranking-section" class="bg-white rounded-3xl border border-warm-border shadow-soft p-5 sm:p-6 min-h-[65vh] max-h-[70vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-full bg-warm-accent-soft text-warm-accent text-xs font-black">RANKING</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-warm-text">推しスパチャランキング</h2>
+                </div>
+                <span class="text-xs font-bold text-warm-muted bg-warm-bg px-3 py-1 rounded-full border border-warm-border">
+                    縦スクロール＆タップで宛先に入力
+                </span>
+            </div>
+
+            <div id="ranking-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-2.5 pr-0.5">
+                <!-- JSで横長のランキング行を縦一列に動的生成 -->
+            </div>
+        </section>
+
+        <!-- 4. 【その下】スパチャ入力エリア（白背景の見やすい入力フォーム ＋ ライブプレビューを分離） -->
+        <section id="form-section" class="bg-white rounded-3xl border border-warm-border shadow-soft p-5 sm:p-6 scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-lg sm:text-xl font-black text-warm-text">スパチャを送る</h2>
+                </div>
+                <span id="sc-tier-badge" class="text-xs font-black px-3 py-1 rounded-full text-white transition-colors" style="background-color: #0F9D58;">
+                    グリーンスパ
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左（スマホは上）：見やすい白背景の入力フォーム -->
+                <form id="superchat-form" class="lg:col-span-7 min-w-0 space-y-4" novalidate>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- 推しの名前（宛先） -->
+                        <div class="min-w-0 space-y-1.5">
+                            <label for="oshi-name" class="block text-xs font-black text-warm-text">推しの名前（宛先）</label>
+                            <input
+                                type="text"
+                                id="oshi-name"
+                                maxlength="30"
+                                placeholder="推しの名前を入力"
+                                class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-sm font-bold placeholder:text-warm-muted/70 focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all"
+                            >
+                        </div>
+
+                        <!-- 送り主のお名前 -->
+                        <div class="min-w-0 space-y-1.5">
+                            <label for="sender-name" class="block text-xs font-black text-warm-text">送り主のお名前</label>
+                            <input
+                                type="text"
+                                id="sender-name"
+                                maxlength="24"
+                                placeholder="空欄なら「ゲスト」"
+                                class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-sm font-bold placeholder:text-warm-muted/70 focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- 金額（自由入力のみ） -->
+                    <div class="min-w-0 space-y-1.5">
+                        <label for="sc-amount" class="block text-xs font-black text-warm-text">金額（¥）</label>
+                        <div class="relative flex items-center w-full">
+                            <span class="absolute left-3.5 text-base font-black text-warm-muted pointer-events-none">¥</span>
+                            <input
+                                type="number"
+                                id="sc-amount"
+                                min="10"
+                                max="1000000"
+                                step="10"
+                                value="500"
+                                aria-label="スパチャ金額"
+                                class="w-full min-w-0 pl-8 pr-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-base font-black focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all"
+                            >
+                        </div>
+                        <p class="text-[11px] font-bold text-warm-muted">※金額に応じて右（下）のプレビューの色が変わります</p>
+                    </div>
+
+                    <!-- メッセージ内容 -->
+                    <div class="min-w-0 space-y-1.5">
+                        <label for="sc-message" class="block text-xs font-black text-warm-text">応援メッセージ</label>
+                        <textarea
+                            id="sc-message"
+                            rows="3"
+                            maxlength="200"
+                            placeholder="いつも楽しい配信ありがとう！"
+                            class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-sm font-bold placeholder:text-warm-muted/70 resize-none focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all leading-relaxed"
+                        ></textarea>
+                    </div>
+
+                    <!-- エラー表示 -->
+                    <p id="form-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
+
+                    <!-- 送信ボタン -->
+                    <button
+                        type="submit"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-warm-accent hover:bg-warm-accent-hover active:scale-[0.99] text-white font-black text-base shadow-md transition-all flex items-center justify-center gap-2"
+                    >
+                        <span>スパチャを送る（デモ）</span>
+                        <span id="submit-amount-label" class="bg-white/25 px-2.5 py-0.5 rounded-lg text-sm">¥500</span>
+                    </button>
+                </form>
+
+                <!-- 右（スマホは下）：ライブプレビュー（YouTube風スパチャカード） -->
+                <div class="lg:col-span-5 min-w-0 space-y-2.5 lg:sticky lg:top-20">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-warm-muted">
+                            送信される見た目（ライブプレビュー）
+                        </span>
+                    </div>
+
+                    <div class="rounded-2xl bg-warm-bg/70 border border-warm-border p-3 sm:p-4">
+                        <article id="sc-preview-card" class="rounded-2xl overflow-hidden shadow-card border border-black/10 transition-all duration-300">
+                            <div id="sc-preview-header" class="px-3.5 py-2 flex items-center justify-between gap-2 font-bold transition-colors duration-300" style="background-color: #0F9D58; color: #FFFFFF;">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span id="sc-preview-sender" class="text-sm truncate">ゲスト</span>
+                                    <span id="sc-preview-oshi" class="text-xs opacity-90 truncate">→ 星野あかりさん</span>
+                                </div>
+                                <span id="sc-preview-amount" class="text-sm sm:text-base font-black shrink-0">¥500</span>
+                            </div>
+                            <div id="sc-preview-body" class="px-3.5 py-2.5 text-sm font-bold leading-relaxed break-words min-h-[68px] transition-colors duration-300" style="background-color: #1DE9B6; color: #004D40;">
+                                （ここにメッセージが表示されます）
+                            </div>
+                        </article>
+                    </div>
+
+                    <p class="text-[11px] font-bold text-warm-muted leading-relaxed">
+                        ※ 10円〜青 / 500円〜緑 / 1,000円〜黄 / 5,000円〜オレンジ / 10,000円〜赤スパに自動で色が変わります。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 最近のスパチャ（タイムライン） -->
+        <section id="timeline-section" class="bg-white rounded-3xl border border-warm-border shadow-soft p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-lg sm:text-xl font-black text-warm-text">最近のスパチャ</h2>
+                </div>
+                <span id="timeline-count" class="text-xs font-bold text-warm-muted bg-warm-bg px-3 py-1 rounded-full border border-warm-border">
+                    0件
+                </span>
+            </div>
+
+            <div id="timeline-list" class="space-y-3">
+                <!-- JSでスパチャカードを動的生成 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="py-6 text-center text-xs text-warm-muted border-t border-warm-border bg-white/60 px-4">
+        <p class="font-bold">推しスパチャランキング — リアルタイムオンライン共有</p>
+        <p id="footer-storage-note" class="mt-1">みんなのスパチャと合計金額が自動でリアルタイム共有されます。</p>
+    </footer>
+
+    <!-- お礼モーダル -->
+    <div id="thank-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-warm-border space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-warm-accent-soft text-warm-accent flex items-center justify-center text-lg font-black">
+                完了
+            </div>
+            <div>
+                <h3 id="modal-thank-title" class="text-xl font-black text-warm-text">ナイススパ！ありがとう！</h3>
+                <p class="text-xs font-bold text-warm-muted mt-1">ランキングとタイムラインに反映しました</p>
+            </div>
+            <div id="modal-sc-preview" class="rounded-2xl overflow-hidden text-left shadow-sm border border-black/10">
+                <div id="modal-sc-header" class="px-3.5 py-2 flex items-center justify-between text-white text-xs font-bold">
+                    <span id="modal-sc-sender" class="truncate">匿名 → 推し</span>
+                    <span id="modal-sc-amount" class="text-sm font-black shrink-0 ml-2">¥500</span>
+                </div>
+                <div id="modal-sc-body" class="px-3.5 py-2.5 text-xs font-bold leading-relaxed break-words">
+                    応援しています！
+                </div>
+            </div>
+            <button
+                id="close-modal-btn"
+                type="button"
+                class="w-full py-3 rounded-2xl bg-warm-accent hover:bg-warm-accent-hover text-white font-black text-sm transition-colors"
+            >
+                閉じる
+            </button>
+        </div>
+    </div>
+
+    <!-- オンライン共有（Firebase Firestore）設定モーダル -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-warm-border space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-warm-accent-soft text-warm-accent mb-1">
+                        FIREBASE FIRESTORE
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-black text-warm-text">オンライン共有設定</h3>
+                    <p class="text-xs font-bold text-warm-muted mt-0.5">
+                        Firebaseプロジェクト設定を入力すると、アクセスした全員のスパチャとランキングをリアルタイム同期します。
+                    </p>
+                </div>
+                <button
+                    id="close-sync-modal-btn"
+                    type="button"
+                    class="px-2.5 py-1 rounded-lg text-xs font-black text-warm-muted hover:text-warm-text bg-warm-bg border border-warm-border shrink-0"
+                >
+                    閉じる
+                </button>
+            </div>
+
+            <div class="rounded-2xl bg-warm-bg/70 border border-warm-border p-3 flex items-center justify-between gap-2 text-xs">
+                <div class="font-bold text-warm-text">
+                    接続状態：<span id="modal-connection-label" class="font-black text-warm-accent">ローカルデモモード</span>
+                </div>
+                <span id="modal-room-label" class="font-bold text-warm-muted truncate">room: public-default</span>
+            </div>
+
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label for="sync-room-id" class="block text-xs font-black text-warm-text">共有ルームID（任意）</label>
+                    <input
+                        type="text"
+                        id="sync-room-id"
+                        maxlength="40"
+                        placeholder="public-default"
+                        class="w-full px-3 py-2 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-xs font-bold text-warm-text focus:outline-none"
+                    >
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="firebase-config-input" class="block text-xs font-black text-warm-text">Firebase Config（JSON または JSオブジェクト形式）</label>
+                        <button
+                            id="fill-sample-config-btn"
+                            type="button"
+                            class="text-[11px] font-black text-warm-accent hover:underline"
+                        >
+                            テンプレート入力
+                        </button>
+                    </div>
+                    <textarea
+                        id="firebase-config-input"
+                        rows="6"
+                        placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+                        class="w-full px-3 py-2 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-xs font-mono text-warm-text focus:outline-none resize-y"
+                    ></textarea>
+                </div>
+
+                <p id="sync-modal-feedback" class="hidden text-xs font-bold rounded-xl px-3 py-2 border"></p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button
+                        id="connect-firebase-btn"
+                        type="button"
+                        class="w-full py-2.5 px-4 rounded-xl bg-warm-accent hover:bg-warm-accent-hover text-white text-xs font-black transition-colors"
+                    >
+                        保存してオンライン同期を開始
+                    </button>
+                    <button
+                        id="disconnect-firebase-btn"
+                        type="button"
+                        class="w-full py-2.5 px-4 rounded-xl bg-warm-bg hover:bg-warm-border/50 text-warm-text border border-warm-border text-xs font-black transition-colors"
+                    >
+                        ローカルモードに戻す
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t border-warm-border flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-warm-muted">ローカルデモの履歴を初期状態に戻す</span>
+                    <button
+                        id="reset-local-data-btn"
+                        type="button"
+                        class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black transition-colors shrink-0"
+                    >
+                        ローカルデータをリセット
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            onSnapshot,
+            query,
+            orderBy,
+            limit,
+            doc,
+            setDoc,
+            increment
+        } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // ストレージキー（オフライン時フォールバック用）
+        const DATA_KEY = 'oshi_superchat_messages_v1';
+        const STORAGE_MODE = 'FIREBASE';
+
+        // 【公開用】Firebase設定（サイトを開くと同時に自動接続）
+        const EMBEDDED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAPStepSCYZjS0cgN3o6nxQb-lOeTHsS90",
+            authDomain: "superchat-68434.firebaseapp.com",
+            databaseURL: "https://superchat-68434-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "superchat-68434",
+            storageBucket: "superchat-68434.firebasestorage.app",
+            messagingSenderId: "819206877468",
+            appId: "1:819206877468:web:179c119941bea1bcee0ad9",
+            measurementId: "G-90VR3B2D1R"
+        };
+        const EMBEDDED_ROOM_ID = 'public-default';
+
+        // デフォルト設定（固定値）
+        const DEFAULT_CONFIG = {
+            title: '推しスパチャランキング',
+            status: 'いつでも気軽にスパチャOK',
+            icon: '推',
+            defaultOshi: '星野あかり',
+            thankTitle: 'ナイススパ！ありがとう！'
+        };
+
+        // 初期サンプルデータ
+        const DEFAULT_MESSAGES = [
+            {
+                id: 'sample-1',
+                oshi: '星野あかり',
+                sender: '夜更かしリスナー',
+                amount: 10000,
+                message: '新衣装お披露目おめでとう！最高に可愛かったよ！',
+                timestamp: Date.now() - 1000 * 60 * 12
+            },
+            {
+                id: 'sample-2',
+                oshi: '蒼井レン',
+                sender: 'ゲスト',
+                amount: 5000,
+                message: 'ギター弾き語りめちゃくちゃ感動しました。また聴きたい！',
+                timestamp: Date.now() - 1000 * 60 * 40
+            },
+            {
+                id: 'sample-3',
+                oshi: '桜庭みお',
+                sender: 'カフェ好き',
+                amount: 2000,
+                message: '今日の雑談配信も面白かった〜！コーヒー代にしてね',
+                timestamp: Date.now() - 1000 * 60 * 95
+            },
+            {
+                id: 'sample-4',
+                oshi: '星野あかり',
+                sender: 'ゲスト',
+                amount: 1000,
+                message: 'いつも元気をもらっています。応援してるよ！',
+                timestamp: Date.now() - 1000 * 60 * 150
+            },
+            {
+                id: 'sample-5',
+                oshi: '白石カイ',
+                sender: 'ゲーム仲間',
+                amount: 500,
+                message: '昨日のランクマ神プレイすぎた！ナイスファイト！',
+                timestamp: Date.now() - 1000 * 60 * 240
+            }
+        ];
+
+        // 金額に応じたスパチャカラー定義（YouTube風）
+        function getSuperChatStyle(amount) {
+            if (amount >= 10000) {
+                return { label: '赤スパ', headerBg: '#D00000', bodyBg: '#E62117', headerText: '#FFFFFF', bodyText: '#FFFFFF' };
+            }
+            if (amount >= 5000) {
+                return { label: 'オレンジスパ', headerBg: '#E65100', bodyBg: '#F57C00', headerText: '#FFFFFF', bodyText: '#FFFFFF' };
+            }
+            if (amount >= 1000) {
+                return { label: 'イエロースパ', headerBg: '#FFB300', bodyBg: '#FFCA28', headerText: '#3E2723', bodyText: '#3E2723' };
+            }
+            if (amount >= 500) {
+                return { label: 'グリーンスパ', headerBg: '#0F9D58', bodyBg: '#1DE9B6', headerText: '#FFFFFF', bodyText: '#004D40' };
+            }
+            return { label: 'ブルースパ', headerBg: '#1565C0', bodyBg: '#1E88E5', headerText: '#FFFFFF', bodyText: '#FFFFFF' };
+        }
+
+        // XSS対策用エスケープ
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // メッセージデータの読み込み・保存（オフラインフォールバック用）
+        function loadMessages() {
+            try {
+                const raw = localStorage.getItem(DATA_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_MESSAGES];
+            } catch (e) {
+                return [...DEFAULT_MESSAGES];
+            }
+        }
+
+        function saveMessages(list) {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        // アプリ状態
+        const config = { ...DEFAULT_CONFIG };
+        let messages = loadMessages();
+        const activeRoomId = EMBEDDED_ROOM_ID;
+        let isOnlineConnected = false;
+        let unsubscribeMessages = null;
+        let currentFirestore = null;
+
+        // DOM要素
+        const topModeBannerEl = document.getElementById('top-mode-banner');
+        const syncStatusDotEl = document.getElementById('sync-status-dot');
+        const syncStatusTextEl = document.getElementById('sync-status-text');
+        const footerStorageNoteEl = document.getElementById('footer-storage-note');
+
+        const headerIconEl = document.getElementById('header-icon');
+        const headerTitleEl = document.getElementById('header-title');
+        const headerStatusEl = document.getElementById('header-status');
+        const rankingListEl = document.getElementById('ranking-list');
+        const timelineListEl = document.getElementById('timeline-list');
+        const timelineCountEl = document.getElementById('timeline-count');
+        const formSectionEl = document.getElementById('form-section');
+        const superchatForm = document.getElementById('superchat-form');
+        const senderNameInput = document.getElementById('sender-name');
+        const oshiNameInput = document.getElementById('oshi-name');
+        const scAmountInput = document.getElementById('sc-amount');
+        const scMessageInput = document.getElementById('sc-message');
+        const scPreviewHeader = document.getElementById('sc-preview-header');
+        const scPreviewBody = document.getElementById('sc-preview-body');
+        const scPreviewSender = document.getElementById('sc-preview-sender');
+        const scPreviewOshi = document.getElementById('sc-preview-oshi');
+        const scPreviewAmount = document.getElementById('sc-preview-amount');
+        const scPreviewMessage = document.getElementById('sc-preview-body');
+        const scTierBadge = document.getElementById('sc-tier-badge');
+        const submitAmountLabel = document.getElementById('submit-amount-label');
+        const formErrorEl = document.getElementById('form-error');
+
+        // お礼モーダル要素
+        const thankModal = document.getElementById('thank-modal');
+        const modalThankTitle = document.getElementById('modal-thank-title');
+        const modalScHeader = document.getElementById('modal-sc-header');
+        const modalScBody = document.getElementById('modal-sc-body');
+        const modalScSender = document.getElementById('modal-sc-sender');
+        const modalScAmount = document.getElementById('modal-sc-amount');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // 接続状態のUI更新
+        function updateConnectionUI(statusMessage) {
+            if (isOnlineConnected) {
+                topModeBannerEl.className = 'bg-neutral-900 border-b border-neutral-800 text-neutral-100 text-xs sm:text-sm font-bold text-center py-2 px-4 tracking-wide';
+                topModeBannerEl.textContent = 'オンライン共有中 — みんなのスパチャと合計金額がリアルタイムで同期されます。';
+
+                syncStatusDotEl.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                syncStatusTextEl.textContent = 'オンライン共有中';
+                footerStorageNoteEl.textContent = 'みんなのスパチャと合計金額が自動でリアルタイム共有されます。';
+            } else {
+                topModeBannerEl.className = 'bg-neutral-800 border-b border-neutral-700 text-neutral-200 text-xs sm:text-sm font-bold text-center py-2 px-4 tracking-wide';
+                topModeBannerEl.textContent = statusMessage || 'オンライン共有に接続中...';
+
+                syncStatusDotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
+                syncStatusTextEl.textContent = '接続中...';
+                footerStorageNoteEl.textContent = 'ネットワークに接続すると最新のスパチャと自動で同期されます。';
+            }
+        }
+
+        // Firestoreリスナーの解除と初期化
+        function stopFirestoreListener() {
+            if (typeof unsubscribeMessages === 'function') {
+                unsubscribeMessages();
+                unsubscribeMessages = null;
+            }
+            currentFirestore = null;
+            isOnlineConnected = false;
+        }
+
+        async function startFirestoreSync() {
+            stopFirestoreListener();
+            updateConnectionUI('オンライン共有に接続中...');
+
+            try {
+                const appName = `oshi-superchat-${activeRoomId}`;
+                const existingApp = getApps().find(a => a.name === appName);
+                const app = existingApp ? getApp(appName) : initializeApp(EMBEDDED_FIREBASE_CONFIG, appName);
+                const auth = getAuth(app);
+
+                try {
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    // 匿名認証が無効でもルール次第で読書きできるケースを考慮して続行
+                }
+
+                const db = getFirestore(app);
+                currentFirestore = db;
+
+                const roomDocRef = doc(db, 'superchat_rooms', activeRoomId);
+                const messagesColRef = collection(db, 'superchat_rooms', activeRoomId, 'superchats');
+                const q = query(messagesColRef, orderBy('timestamp', 'desc'), limit(200));
+
+                unsubscribeMessages = onSnapshot(
+                    q,
+                    (snapshot) => {
+                        isOnlineConnected = true;
+                        const remoteList = [];
+                        snapshot.forEach((docSnap) => {
+                            const d = docSnap.data() || {};
+                            remoteList.push({
+                                id: docSnap.id,
+                                oshi: String(d.oshi || config.defaultOshi || '推し').trim(),
+                                sender: String(d.sender || 'ゲスト').trim(),
+                                amount: Number(d.amount) || 0,
+                                message: String(d.message || '').trim(),
+                                timestamp: Number(d.timestamp) || Date.now()
+                            });
+                        });
+
+                        if (remoteList.length === 0) {
+                            setDoc(roomDocRef, { updatedAt: Date.now(), roomId: activeRoomId }, { merge: true }).catch(() => {});
+                        }
+
+                        messages = remoteList;
+                        renderRanking();
+                        renderTimeline();
+                        updateConnectionUI();
+                    },
+                    (err) => {
+                        isOnlineConnected = false;
+                        messages = loadMessages();
+                        renderRanking();
+                        renderTimeline();
+                        updateConnectionUI('再接続待機中（一時的にローカル表示しています）');
+                    }
+                );
+            } catch (initErr) {
+                isOnlineConnected = false;
+                messages = loadMessages();
+                renderRanking();
+                renderTimeline();
+                updateConnectionUI('再接続待機中（一時的にローカル表示しています）');
+            }
+        }
+
+        // 設定を画面へ反映
+        function applyConfigToUI() {
+            headerIconEl.textContent = config.icon;
+            headerTitleEl.textContent = config.title;
+            headerStatusEl.textContent = config.status;
+            modalThankTitle.textContent = config.thankTitle;
+            if (!oshiNameInput.value.trim()) {
+                oshiNameInput.value = config.defaultOshi;
+            }
+        }
+
+        // ライブプレビューのリアルタイム更新
+        function updateLivePreview() {
+            const rawAmount = parseInt(scAmountInput.value, 10);
+            const amount = !isNaN(rawAmount) && rawAmount > 0 ? rawAmount : 0;
+            const style = getSuperChatStyle(amount);
+
+            const sender = senderNameInput.value.trim() || 'ゲスト';
+            const oshi = oshiNameInput.value.trim() || config.defaultOshi || '推し';
+            const message = scMessageInput.value.trim();
+
+            scPreviewHeader.style.backgroundColor = style.headerBg;
+            scPreviewHeader.style.color = style.headerText;
+            scPreviewBody.style.backgroundColor = style.bodyBg;
+            scPreviewBody.style.color = style.bodyText;
+
+            scPreviewSender.textContent = sender;
+            scPreviewOshi.textContent = `→ ${oshi}さん`;
+            scPreviewAmount.textContent = amount > 0 ? `¥${amount.toLocaleString()}` : '¥0';
+            scPreviewMessage.textContent = message || '（ここにメッセージが表示されます）';
+
+            scTierBadge.textContent = style.label;
+            scTierBadge.style.backgroundColor = style.headerBg;
+            scTierBadge.style.color = style.headerText;
+
+            submitAmountLabel.textContent = amount > 0 ? `¥${amount.toLocaleString()}` : '¥0';
+        }
+
+        // ランキング描画（横長の行を縦一列に並べるレイアウト）
+        function renderRanking() {
+            const totals = new Map();
+            messages.forEach(item => {
+                const name = (item.oshi || '推し').trim();
+                const current = totals.get(name) || { name, total: 0, count: 0 };
+                current.total += Number(item.amount) || 0;
+                current.count += 1;
+                totals.set(name, current);
+            });
+
+            const sorted = Array.from(totals.values()).sort((a, b) => b.total - a.total);
+            if (sorted.length === 0) {
+                rankingListEl.innerHTML = `<p class="text-sm text-warm-muted text-center py-6">まだスパチャがありません。</p>`;
+                return;
+            }
+
+            rankingListEl.innerHTML = sorted.map((entry, idx) => {
+                const rank = idx + 1;
+                let badgeClass = 'bg-warm-bg text-warm-muted border border-warm-border';
+                let rowClass = 'bg-warm-bg/60 border-warm-border hover:border-warm-accent/60 hover:bg-warm-bg';
+                let rankLabel = `${rank}位`;
+
+                if (rank === 1) {
+                    badgeClass = 'bg-neutral-900 text-white shadow-sm';
+                    rowClass = 'bg-neutral-100 border-neutral-900 hover:bg-neutral-200/70';
+                    rankLabel = '1位';
+                } else if (rank === 2) {
+                    badgeClass = 'bg-neutral-700 text-white shadow-sm';
+                    rowClass = 'bg-neutral-50 border-neutral-400 hover:border-neutral-600';
+                    rankLabel = '2位';
+                } else if (rank === 3) {
+                    badgeClass = 'bg-neutral-500 text-white shadow-sm';
+                    rowClass = 'bg-white border-neutral-300 hover:border-neutral-500';
+                    rankLabel = '3位';
+                }
+
+                return `
+                    <button
+                        type="button"
+                        data-oshi="${escapeHtml(entry.name)}"
+                        class="ranking-item w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 transition-all active:scale-[0.99] ${rowClass}"
+                    >
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-black shrink-0 ${badgeClass}">
+                                ${rankLabel}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm sm:text-base font-black text-warm-text truncate">${escapeHtml(entry.name)}</p>
+                            </div>
+                            <span class="text-xs font-bold text-warm-muted bg-white/80 px-2.5 py-0.5 rounded-full border border-black/5 shrink-0">
+                                ${entry.count}件
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="text-sm sm:text-base font-black text-warm-accent">¥${entry.total.toLocaleString()}</span>
+                            <span class="text-xs font-bold text-warm-muted hidden sm:inline">宛先に入力</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // ランキングクリックで宛先を自動入力＋スクロール
+            rankingListEl.querySelectorAll('.ranking-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    oshiNameInput.value = btn.dataset.oshi;
+                    updateLivePreview();
+                    formSectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    setTimeout(() => scMessageInput.focus(), 450);
+                });
+            });
+        }
+
+        // 最近のスパチャ（タイムライン）描画
+        function renderTimeline() {
+            timelineCountEl.textContent = `${messages.length}件`;
+            if (messages.length === 0) {
+                timelineListEl.innerHTML = `<p class="text-sm text-warm-muted text-center py-4">まだスパチャがありません。</p>`;
+                return;
+            }
+
+            timelineListEl.innerHTML = messages.map(item => {
+                const style = getSuperChatStyle(item.amount);
+                const msgText = item.message && item.message.trim()
+                    ? escapeHtml(item.message)
+                    : '（メッセージなし・応援スパチャ！）';
+
+                return `
+                    <article class="rounded-2xl overflow-hidden shadow-card border border-black/10">
+                        <div class="px-4 py-2.5 flex items-center justify-between gap-2 font-bold" style="background-color: ${style.headerBg}; color: ${style.headerText};">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-sm truncate">${escapeHtml(item.sender)}</span>
+                                <span class="text-xs opacity-90 truncate">→ ${escapeHtml(item.oshi)}さん</span>
+                            </div>
+                            <span class="text-sm sm:text-base font-black shrink-0">¥${Number(item.amount).toLocaleString()}</span>
+                        </div>
+                        <div class="px-4 py-3 text-sm font-bold leading-relaxed break-words" style="background-color: ${style.bodyBg}; color: ${style.bodyText};">
+                            ${msgText}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 紙吹雪アニメーション
+        function launchConfetti() {
+            const colors = ['#ff6b4a', '#ffd166', '#06d6a0', '#118ab2', '#ef476f', '#a78bfa'];
+            for (let i = 0; i < 42; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+                piece.style.animationDelay = `${Math.random() * 0.35}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3600);
+            }
+        }
+
+        // 入力変更時にライブプレビュー更新
+        [scAmountInput, oshiNameInput, senderNameInput, scMessageInput].forEach(el => {
+            el.addEventListener('input', updateLivePreview);
+        });
+
+        // スパチャ送信処理（オンライン共有対応＋ローカルフォールバック）
+        superchatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            formErrorEl.classList.add('hidden');
+
+            const oshi = oshiNameInput.value.trim();
+            const amount = parseInt(scAmountInput.value, 10);
+            const sender = senderNameInput.value.trim() || 'ゲスト';
+            const message = scMessageInput.value.trim();
+
+            if (!oshi) {
+                formErrorEl.textContent = '推しの名前（宛先）を入力してください。';
+                formErrorEl.classList.remove('hidden');
+                oshiNameInput.focus();
+                return;
+            }
+            if (isNaN(amount) || amount < 10) {
+                formErrorEl.textContent = '金額は10円以上で入力してください。';
+                formErrorEl.classList.remove('hidden');
+                scAmountInput.focus();
+                return;
+            }
+
+            const newItem = {
+                id: `sc-${Date.now()}`,
+                oshi,
+                sender,
+                amount,
+                message,
+                timestamp: Date.now()
+            };
+
+            if (currentFirestore) {
+                try {
+                    const messagesColRef = collection(currentFirestore, 'superchat_rooms', activeRoomId, 'superchats');
+                    await addDoc(messagesColRef, {
+                        oshi: newItem.oshi,
+                        sender: newItem.sender,
+                        amount: newItem.amount,
+                        message: newItem.message,
+                        timestamp: newItem.timestamp,
+                        storage: STORAGE_MODE
+                    });
+
+                    // 推しごとの集計ドキュメント（セキュリティルールで拒否されても無視して続行）
+                    const oshiDocId = encodeURIComponent(newItem.oshi);
+                    const oshiTotalRef = doc(currentFirestore, 'superchat_rooms', activeRoomId, 'oshiTotals', oshiDocId);
+                    await setDoc(oshiTotalRef, {
+                        oshi: newItem.oshi,
+                        totalAmount: increment(newItem.amount),
+                        count: increment(1),
+                        updatedAt: Date.now()
+                    }, { merge: true }).catch(() => {});
+
+                    isOnlineConnected = true;
+                    updateConnectionUI();
+                } catch (writeErr) {
+                    isOnlineConnected = false;
+                    messages.unshift(newItem);
+                    saveMessages(messages);
+                    renderRanking();
+                    renderTimeline();
+                    updateConnectionUI('オフラインのため一時的にこの端末に保存しました');
+                }
+            } else {
+                messages.unshift(newItem);
+                saveMessages(messages);
+                renderRanking();
+                renderTimeline();
+            }
+
+            // お礼モーダル表示
+            const style = getSuperChatStyle(amount);
+            modalScHeader.style.backgroundColor = style.headerBg;
+            modalScHeader.style.color = style.headerText;
+            modalScBody.style.backgroundColor = style.bodyBg;
+            modalScBody.style.color = style.bodyText;
+            modalScSender.textContent = `${sender} → ${oshi}さん`;
+            modalScAmount.textContent = `¥${amount.toLocaleString()}`;
+            modalScBody.textContent = message || '（メッセージなし・応援スパチャ！）';
+
+            thankModal.classList.remove('hidden');
+            thankModal.classList.add('flex');
+            launchConfetti();
+
+            // メッセージ欄のみクリアしてプレビュー更新
+            scMessageInput.value = '';
+            updateLivePreview();
+        });
+
+        // お礼モーダル閉じる
+        function closeThankModal() {
+            thankModal.classList.add('hidden');
+            thankModal.classList.remove('flex');
+        }
+        closeModalBtn.addEventListener('click', closeThankModal);
+        thankModal.addEventListener('click', (e) => {
+            if (e.target === thankModal) closeThankModal();
+        });
+
+        // オフライン・オンライン検知
+        window.addEventListener('online', () => {
+            startFirestoreSync();
+        });
+
+        window.addEventListener('offline', () => {
+            isOnlineConnected = false;
+            updateConnectionUI('オフライン（一時的にローカル表示しています）');
+        });
+
+        // 初期化（サイトを開くと同時に自動でオンライン共有へ接続）
+        applyConfigToUI();
+        updateLivePreview();
+        renderRanking();
+        renderTimeline();
+        startFirestoreSync();
+    </script>
+</body>
+</html>
