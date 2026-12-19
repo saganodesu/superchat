@@ -1,73 +1,80 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+    <!-- ビューポート設定（モバイル・タブレット・デスクトップ対応） -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>    </title>
+    <title>推しスパチャランキング＆応援サイト</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind テーマトークン（モノトーン高級感ベース） -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
                     },
                     colors: {
                         warm: {
-                            bg: '#f5f5f5',
+                            bg: '#f4f4f5',
                             surface: '#ffffff',
-                            border: '#e5e5e5',
-                            text: '#111111',
-                            muted: '#6b6b6b',
-                            accent: 'var(--accent)',
-                            'accent-hover': 'var(--accent-hover)',
-                            'accent-soft': 'var(--accent-soft)',
+                            card: '#fafafa',
+                            border: '#e4e4e7',
+                            text: '#09090b',
+                            muted: '#71717a',
+                            accent: '#18181b',
+                            accentHover: '#27272a',
+                            soft: '#f4f4f5',
                         }
                     },
                     boxShadow: {
-                        soft: '0 10px 30px -10px rgba(0, 0, 0, 0.08)',
-                        card: '0 4px 16px -4px rgba(0, 0, 0, 0.08)',
+                        'soft': '0 10px 30px -12px rgba(9, 9, 11, 0.08)',
+                        'card': '0 2px 10px -3px rgba(9, 9, 11, 0.06)',
+                        'float': '0 22px 45px -15px rgba(9, 9, 11, 0.22)',
                     }
                 }
             }
         }
     </script>
+
     <style>
-        :root {
-            --accent: #111111;
-            --accent-hover: #2d2d2d;
-            --accent-soft: #efefef;
-        }
+        /* 全体のベーススタイルとスクロールバー調整 */
         body {
-            background-color: #f5f5f5;
-            color: #111111;
-            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f4f4f5;
+            color: #09090b;
             overflow-x: hidden;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE and Edge */
         }
-        body::-webkit-scrollbar {
-            display: none; /* Chrome, Safari, Opera */
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-        /* スクロールバー非表示（スクロール機能は維持） */
-        .no-scrollbar,
-        * {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
         }
-        .no-scrollbar::-webkit-scrollbar,
-        *::-webkit-scrollbar {
-            display: none;
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 9999px;
         }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a1a1aa;
+        }
+
         /* 紙吹雪アニメーション */
-        @keyframes confetti-fall {
+        @keyframes confettiFall {
             0% {
-                transform: translateY(-10vh) rotate(0deg);
+                transform: translateY(-12px) rotate(0deg);
                 opacity: 1;
             }
             100% {
@@ -75,360 +82,337 @@
                 opacity: 0;
             }
         }
+
         .confetti-piece {
             position: fixed;
-            top: 0;
-            width: 10px;
-            height: 14px;
-            border-radius: 2px;
+            top: -16px;
+            z-index: 90;
             pointer-events: none;
-            z-index: 100;
-            animation: confetti-fall linear forwards;
+            animation: confettiFall linear forwards;
         }
-        /* テーマカラー選択リング */
-        .color-swatch.active {
-            transform: scale(1.12);
-            box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #111111;
+
+        /* カード登場アニメーション */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        /* トースト表示 */
-        @keyframes toast-in {
-            0% { transform: translate(-50%, 16px); opacity: 0; }
-            100% { transform: translate(-50%, 0); opacity: 1; }
-        }
-        .toast-show {
-            animation: toast-in 0.25s ease-out forwards;
-        }
-        /* 入力欄の数値スピンボタンをスッキリさせる */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            opacity: 0.6;
+
+        .animate-fade-slide-up {
+            animation: fadeSlideUp 0.25s ease-out forwards;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen bg-warm-bg text-warm-text font-sans antialiased selection:bg-zinc-900 selection:text-white">
 
-    <!-- 1. 最上部のステータスバナー -->
-    <div id="top-mode-banner" class="bg-neutral-900 border-b border-neutral-800 text-neutral-100 text-xs sm:text-sm font-bold text-center py-2 px-4 tracking-wide">
-        オンライン共有に接続中...
+    <!-- オンライン状態・エラー通知バナー -->
+    <div id="sync-status-banner" class="w-full bg-zinc-950 text-white border-b border-zinc-800 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                <span id="sync-status-text" class="font-bold tracking-tight truncate">オンラインデータベースへ接続中...</span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] sm:text-xs text-zinc-300 shrink-0">
+                <span id="sync-count-badge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-bold">0件</span>
+            </div>
+        </div>
     </div>
 
-    <!-- 2. ヘッダー -->
-    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-warm-border">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span id="header-icon" class="w-9 h-9 rounded-full bg-warm-accent text-white flex items-center justify-center text-sm font-black shadow-sm shrink-0 overflow-hidden">推</span>
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-warm-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-zinc-950 text-white flex items-center justify-center shadow-card shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-4 4m4-4l4 4M5 12h14" />
+                    </svg>
+                </div>
                 <div class="min-w-0">
-                    <h1 id="header-title" class="text-base sm:text-lg font-black text-warm-text truncate leading-tight">
-                        推しスパチャランキング
+                    <h1 id="site-title" class="text-lg sm:text-xl font-black tracking-tight text-warm-text truncate">
+                        推しスパチャランキング＆応援サイト
                     </h1>
-                    <p id="header-status" class="text-[11px] font-bold text-warm-muted truncate leading-tight">
-                        いつでも気軽にスパチャOK
+                    <p id="site-subtitle" class="text-xs sm:text-sm text-warm-muted truncate">
+                        リアルタイム共有・神経衰弱クリアで送れる金額が2倍にアップ
                     </p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black bg-warm-bg text-warm-muted border border-warm-border">
-                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-                    <span id="sync-status-text">接続中...</span>
-                </span>
+
+            <!-- 現在の送れる金額＆神経衰弱クリア回数 -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="px-3.5 py-2 rounded-xl bg-zinc-100 border border-zinc-200 text-xs">
+                    <span class="text-zinc-500 font-semibold">現在の送付額:</span>
+                    <strong id="header-sendable-amount" class="ml-1 text-zinc-950 font-black">¥10</strong>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-zinc-950 text-white text-xs">
+                    <span class="text-zinc-300 font-semibold">クリア:</span>
+                    <strong id="header-clear-count" class="ml-1 font-black">0回</strong>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- メインコンテンツ -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-8">
+    <!-- メインコンテンツレイアウト -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <!-- 上段：左に推しランキング / 右に投稿フォーム＆リアルタイムプレビュー -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-        <!-- 3. 【一番上・画面の約3分の2に表示】推しスパチャランキング（縦スクロール） -->
-        <section id="ranking-section" class="bg-white rounded-3xl border border-warm-border shadow-soft p-5 sm:p-6 min-h-[65vh] max-h-[70vh] flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <span class="px-2.5 py-1 rounded-full bg-warm-accent-soft text-warm-accent text-xs font-black">RANKING</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-warm-text">推しスパチャランキング</h2>
+            <!-- 左カラム：推し別スパチャ合計ランキング -->
+            <section aria-labelledby="ranking-heading" class="lg:col-span-5 bg-warm-surface border border-warm-border rounded-3xl p-5 sm:p-6 shadow-soft">
+                <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-warm-border">
+                    <div>
+                        <span class="inline-block text-[11px] font-black tracking-widest uppercase text-zinc-500 mb-1">LIVE RANKING</span>
+                        <h2 id="ranking-heading" class="text-lg sm:text-xl font-black text-warm-text">推し別 合計スパチャ</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="block text-[11px] text-zinc-500 font-semibold">総累計</span>
+                        <span id="grand-total-amount" class="text-sm sm:text-base font-black text-zinc-950">¥0</span>
+                    </div>
                 </div>
-                <span class="text-xs font-bold text-warm-muted bg-warm-bg px-3 py-1 rounded-full border border-warm-border">
-                    縦スクロール＆タップで宛先に入力
-                </span>
-            </div>
 
-            <div id="ranking-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col gap-2.5 pr-0.5">
-                <!-- JSで横長のランキング行を縦一列に動的生成 -->
-            </div>
-        </section>
-
-        <!-- 4. 【その下】スパチャ入力エリア（白背景の見やすい入力フォーム ＋ ライブプレビューを分離） -->
-        <section id="form-section" class="bg-white rounded-3xl border border-warm-border shadow-soft p-5 sm:p-6 scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-                <div class="flex items-center gap-2">
-                    <h2 class="text-lg sm:text-xl font-black text-warm-text">スパチャを送る</h2>
+                <!-- ランキングリスト -->
+                <div id="ranking-list" class="space-y-3 custom-scrollbar max-h-[620px] overflow-y-auto pr-1">
+                    <div class="py-12 text-center text-sm text-zinc-500 font-medium">
+                        オンラインランキングを読み込み中...
+                    </div>
                 </div>
-                <span id="sc-tier-badge" class="text-xs font-black px-3 py-1 rounded-full text-white transition-colors" style="background-color: #0F9D58;">
-                    グリーンスパ
-                </span>
-            </div>
+            </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- 左（スマホは上）：見やすい白背景の入力フォーム -->
-                <form id="superchat-form" class="lg:col-span-7 min-w-0 space-y-4" novalidate>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- 推しの名前（宛先） -->
-                        <div class="min-w-0 space-y-1.5">
-                            <label for="oshi-name" class="block text-xs font-black text-warm-text">推しの名前（宛先）</label>
-                            <input
-                                type="text"
-                                id="oshi-name"
-                                maxlength="30"
-                                placeholder="推しの名前を入力"
-                                class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-sm font-bold placeholder:text-warm-muted/70 focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all"
-                            >
+            <!-- 右カラム：スパチャ送信フォーム＆カラープレビュー -->
+            <section aria-labelledby="form-heading" class="lg:col-span-7 space-y-6">
+                <div class="bg-warm-surface border border-warm-border rounded-3xl p-5 sm:p-7 shadow-soft">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-warm-border">
+                        <div>
+                            <span class="inline-block text-[11px] font-black tracking-widest uppercase text-zinc-500 mb-1">SEND SUPER CHAT</span>
+                            <h2 id="form-heading" class="text-lg sm:text-xl font-black text-warm-text">スパチャを送る</h2>
                         </div>
-
-                        <!-- 送り主のお名前 -->
-                        <div class="min-w-0 space-y-1.5">
-                            <label for="sender-name" class="block text-xs font-black text-warm-text">送り主のお名前</label>
-                            <input
-                                type="text"
-                                id="sender-name"
-                                maxlength="24"
-                                placeholder="空欄なら「ゲスト」"
-                                class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-sm font-bold placeholder:text-warm-muted/70 focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all"
-                            >
-                        </div>
-                    </div>
-
-                    <!-- 金額（自由入力のみ） -->
-                    <div class="min-w-0 space-y-1.5">
-                        <label for="sc-amount" class="block text-xs font-black text-warm-text">金額（¥）</label>
-                        <div class="relative flex items-center w-full">
-                            <span class="absolute left-3.5 text-base font-black text-warm-muted pointer-events-none">¥</span>
-                            <input
-                                type="number"
-                                id="sc-amount"
-                                min="10"
-                                max="1000000"
-                                step="10"
-                                value="500"
-                                aria-label="スパチャ金額"
-                                class="w-full min-w-0 pl-8 pr-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-base font-black focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all"
-                            >
-                        </div>
-                        <p class="text-[11px] font-bold text-warm-muted">※金額に応じて右（下）のプレビューの色が変わります</p>
-                    </div>
-
-                    <!-- メッセージ内容 -->
-                    <div class="min-w-0 space-y-1.5">
-                        <label for="sc-message" class="block text-xs font-black text-warm-text">応援メッセージ</label>
-                        <textarea
-                            id="sc-message"
-                            rows="3"
-                            maxlength="200"
-                            placeholder="いつも楽しい配信ありがとう！"
-                            class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-warm-text text-sm font-bold placeholder:text-warm-muted/70 resize-none focus:outline-none focus:ring-2 focus:ring-warm-accent/20 transition-all leading-relaxed"
-                        ></textarea>
-                    </div>
-
-                    <!-- エラー表示 -->
-                    <p id="form-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
-
-                    <!-- 送信ボタン -->
-                    <button
-                        type="submit"
-                        class="w-full py-3.5 px-6 rounded-2xl bg-warm-accent hover:bg-warm-accent-hover active:scale-[0.99] text-white font-black text-base shadow-md transition-all flex items-center justify-center gap-2"
-                    >
-                        <span>スパチャを送る（デモ）</span>
-                        <span id="submit-amount-label" class="bg-white/25 px-2.5 py-0.5 rounded-lg text-sm">¥500</span>
-                    </button>
-                </form>
-
-                <!-- 右（スマホは下）：ライブプレビュー（YouTube風スパチャカード） -->
-                <div class="lg:col-span-5 min-w-0 space-y-2.5 lg:sticky lg:top-20">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-black text-warm-muted">
-                            送信される見た目（ライブプレビュー）
+                        <span id="sc-tier-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white shadow-sm">
+                            青
                         </span>
                     </div>
 
-                    <div class="rounded-2xl bg-warm-bg/70 border border-warm-border p-3 sm:p-4">
-                        <article id="sc-preview-card" class="rounded-2xl overflow-hidden shadow-card border border-black/10 transition-all duration-300">
-                            <div id="sc-preview-header" class="px-3.5 py-2 flex items-center justify-between gap-2 font-bold transition-colors duration-300" style="background-color: #0F9D58; color: #FFFFFF;">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <span id="sc-preview-sender" class="text-sm truncate">ゲスト</span>
-                                    <span id="sc-preview-oshi" class="text-xs opacity-90 truncate">→ 星野あかりさん</span>
+                    <form id="superchat-form" class="space-y-5">
+                        <!-- 推し名・送り主 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="min-w-0 space-y-1.5">
+                                <label for="oshi-name" class="block text-xs font-black text-warm-text">
+                                    推しの名前 <span class="text-rose-600">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    id="oshi-name"
+                                    required
+                                    maxlength="30"
+                                    placeholder="例：星野あかり"
+                                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all"
+                                >
+                            </div>
+
+                            <div class="min-w-0 space-y-1.5">
+                                <label for="sender-name" class="block text-xs font-black text-warm-text">
+                                    送り主のお名前
+                                </label>
+                                <input
+                                    type="text"
+                                    id="sender-name"
+                                    maxlength="24"
+                                    placeholder="例：ゲスト"
+                                    class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- 応援メッセージ -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="sc-message" class="block text-xs font-black text-warm-text">
+                                    応援メッセージ
+                                </label>
+                                <span id="message-char-count" class="text-[11px] text-zinc-400 font-semibold">0 / 200</span>
+                            </div>
+                            <textarea
+                                id="sc-message"
+                                rows="3"
+                                maxlength="200"
+                                placeholder="いつも最高の配信・活動をありがとう！これからも全力で応援しています！"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all resize-none"
+                            ></textarea>
+                        </div>
+
+                        <!-- カラー維持のライブプレビューカード -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-zinc-700">スーパーチャット ライブプレビュー（カラー表示）</span>
+                                <span id="preview-exact-amount" class="text-[11px] font-mono text-zinc-500">¥10</span>
+                            </div>
+                            <div id="sc-preview-card" class="rounded-2xl overflow-hidden shadow-md border border-black/10 transition-all duration-200">
+                                <div id="sc-preview-header" class="px-4 py-2.5 flex items-center justify-between gap-2 bg-blue-600 text-white">
+                                    <div class="min-w-0">
+                                        <div id="sc-preview-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：星野あかり</div>
+                                        <div id="sc-preview-sender" class="text-sm font-black truncate">ゲスト</div>
+                                    </div>
+                                    <div id="sc-preview-amount" class="text-base sm:text-lg font-black shrink-0">¥10</div>
                                 </div>
-                                <span id="sc-preview-amount" class="text-sm sm:text-base font-black shrink-0">¥500</span>
+                                <div id="sc-preview-body" class="px-4 py-3 bg-blue-500 text-white text-sm font-medium break-words">
+                                    いつも最高の配信・活動をありがとう！これからも全力で応援しています！
+                                </div>
                             </div>
-                            <div id="sc-preview-body" class="px-3.5 py-2.5 text-sm font-bold leading-relaxed break-words min-h-[68px] transition-colors duration-300" style="background-color: #1DE9B6; color: #004D40;">
-                                （ここにメッセージが表示されます）
-                            </div>
-                        </article>
-                    </div>
+                        </div>
 
-                    <p class="text-[11px] font-bold text-warm-muted leading-relaxed">
-                        ※ 10円〜青 / 500円〜緑 / 1,000円〜黄 / 5,000円〜オレンジ / 10,000円〜赤スパに自動で色が変わります。
-                    </p>
+                        <!-- エラーメッセージ表示欄 -->
+                        <div id="form-error-msg" class="hidden px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold"></div>
+
+                        <!-- 送信ボタン＆神経衰弱ボタン -->
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button
+                                type="submit"
+                                id="submit-sc-btn"
+                                class="flex-1 py-3.5 px-6 rounded-2xl bg-zinc-950 hover:bg-zinc-800 active:scale-[0.99] text-white text-sm sm:text-base font-black shadow-float transition-all flex items-center justify-center gap-2.5"
+                            >
+                                <span>スパチャを送信する</span>
+                                <span id="submit-amount-label" class="px-2.5 py-0.5 rounded-lg bg-white/15 text-white text-xs sm:text-sm font-black">10円</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="open-minigame-btn"
+                                class="py-3.5 px-5 rounded-2xl bg-zinc-100 hover:bg-zinc-200 active:scale-[0.99] text-zinc-950 border border-zinc-300 text-sm font-black transition-all flex items-center justify-center shrink-0"
+                            >
+                                神経衰弱で×2倍にする
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] sm:text-xs text-zinc-500 leading-relaxed">
+                            最初は <strong class="text-zinc-900">¥10</strong> からスタート。4×4 神経衰弱（1〜8の数字が最初から見えるペア合わせ）をクリアするたびに送れる金額が <strong class="text-zinc-900">2倍</strong> になります。<br>
+                            色帯：¥10〜 青 / ¥500〜 緑 / ¥1,000〜 黄 / ¥5,000〜 橙 / ¥10,000〜 赤 / ¥100,000〜 黒
+                        </p>
+                    </form>
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
 
-        <!-- 5. 最近のスパチャ（タイムライン） -->
-        <section id="timeline-section" class="bg-white rounded-3xl border border-warm-border shadow-soft p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-2 mb-4">
+        <!-- 下段：最新のスパチャタイムライン（カラーカード維持） -->
+        <section aria-labelledby="timeline-heading" class="mt-8 bg-warm-surface border border-warm-border rounded-3xl p-5 sm:p-7 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 mb-6 border-b border-warm-border">
+                <div>
+                    <span class="inline-block text-[11px] font-black tracking-widest uppercase text-zinc-500 mb-1">REALTIME FEED</span>
+                    <h2 id="timeline-heading" class="text-lg sm:text-xl font-black text-warm-text">最新のスパチャ一覧</h2>
+                </div>
+
+                <!-- 推しフィルター -->
                 <div class="flex items-center gap-2">
-                    <h2 class="text-lg sm:text-xl font-black text-warm-text">最近のスパチャ</h2>
+                    <label for="filter-oshi" class="text-xs font-bold text-zinc-600 shrink-0">絞り込み:</label>
+                    <select
+                        id="filter-oshi"
+                        class="px-3.5 py-2 rounded-xl bg-zinc-50 border border-warm-border text-xs sm:text-sm font-bold text-zinc-900 focus:outline-none focus:border-zinc-950"
+                    >
+                        <option value="ALL">すべての推し</option>
+                    </select>
                 </div>
-                <span id="timeline-count" class="text-xs font-bold text-warm-muted bg-warm-bg px-3 py-1 rounded-full border border-warm-border">
-                    0件
-                </span>
             </div>
 
-            <div id="timeline-list" class="space-y-3">
-                <!-- JSでスパチャカードを動的生成 -->
+            <div id="timeline-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">
+                    オンラインタイムラインを読み込み中...
+                </div>
             </div>
         </section>
-
     </main>
 
     <!-- フッター -->
-    <footer class="py-6 text-center text-xs text-warm-muted border-t border-warm-border bg-white/60 px-4">
-        <p class="font-bold">推しスパチャランキング — リアルタイムオンライン共有</p>
-        <p id="footer-storage-note" class="mt-1">みんなのスパチャと合計金額が自動でリアルタイム共有されます。</p>
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-zinc-500">
+        <p id="footer-text">推しスパチャランキング＆応援サイト — リアルタイム共有モード</p>
     </footer>
 
-    <!-- お礼モーダル -->
-    <div id="thank-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-warm-border space-y-4">
-            <div class="w-16 h-16 mx-auto rounded-full bg-warm-accent-soft text-warm-accent flex items-center justify-center text-lg font-black">
-                完了
-            </div>
-            <div>
-                <h3 id="modal-thank-title" class="text-xl font-black text-warm-text">ナイススパ！ありがとう！</h3>
-                <p class="text-xs font-bold text-warm-muted mt-1">ランキングとタイムラインに反映しました</p>
-            </div>
-            <div id="modal-sc-preview" class="rounded-2xl overflow-hidden text-left shadow-sm border border-black/10">
-                <div id="modal-sc-header" class="px-3.5 py-2 flex items-center justify-between text-white text-xs font-bold">
-                    <span id="modal-sc-sender" class="truncate">匿名 → 推し</span>
-                    <span id="modal-sc-amount" class="text-sm font-black shrink-0 ml-2">¥500</span>
+    <!-- 神経衰弱ミニゲームモーダル（4×4・数字が見える状態で1〜8の8ペアを揃えると送れる金額が2倍） -->
+    <div id="minigame-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white border border-zinc-200 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 animate-fade-slide-up">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block text-[11px] font-black tracking-widest uppercase text-zinc-500">DOUBLE UP MINI GAME</span>
+                    <h3 class="text-lg sm:text-xl font-black text-zinc-950">神経衰弱（1〜8の8ペア）</h3>
+                    <p class="text-xs text-zinc-600 mt-1">
+                        数字が最初から見えています。同じ数字（1〜8）を2枚ずつ選んで全8ペアを揃えると、送れる金額が <strong id="modal-next-amount" class="text-zinc-950">¥20</strong> になります！
+                    </p>
                 </div>
-                <div id="modal-sc-body" class="px-3.5 py-2.5 text-xs font-bold leading-relaxed break-words">
-                    応援しています！
+                <button
+                    type="button"
+                    id="close-minigame-btn"
+                    class="w-9 h-9 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-black flex items-center justify-center shrink-0"
+                    aria-label="閉じる"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-zinc-100 text-xs font-bold text-zinc-800">
+                <span>揃えたペア: <strong id="memory-matched-count">0</strong> / 8</span>
+                <button
+                    type="button"
+                    id="reset-minigame-btn"
+                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-900 font-extrabold transition-colors"
+                >
+                    シャッフル
+                </button>
+            </div>
+
+            <!-- 4×4 グリッド -->
+            <div id="memory-grid" class="grid grid-cols-4 gap-2.5"></div>
+
+            <div id="memory-status-msg" class="text-center text-xs font-extrabold text-zinc-600 min-h-[18px]">
+                同じ数字のカードを2枚クリックしてください
+            </div>
+        </div>
+    </div>
+
+    <!-- 送信完了サンクスモーダル（カラープレビュー維持） -->
+    <div id="thanks-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white border border-zinc-200 rounded-3xl p-6 shadow-2xl space-y-5 text-center animate-fade-slide-up">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-zinc-950 text-white flex items-center justify-center text-xl font-black">
+                ✓
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-xl font-black text-zinc-950">スパチャを送信しました！</h3>
+                <p class="text-xs sm:text-sm text-zinc-600">オンラインランキングとタイムラインに反映されました。</p>
+            </div>
+
+            <div id="thanks-card-preview" class="rounded-2xl overflow-hidden text-left shadow-md border border-black/10">
+                <div id="thanks-card-header" class="px-4 py-2.5 flex items-center justify-between bg-blue-600 text-white">
+                    <div class="min-w-0">
+                        <div id="thanks-card-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：星野あかり</div>
+                        <div id="thanks-card-sender" class="text-sm font-black truncate">ゲスト</div>
+                    </div>
+                    <div id="thanks-card-amount" class="text-base font-black shrink-0">¥10</div>
+                </div>
+                <div id="thanks-card-body" class="px-4 py-3 bg-blue-500 text-white text-sm font-medium break-words">
+                    応援ありがとう！
                 </div>
             </div>
+
             <button
-                id="close-modal-btn"
                 type="button"
-                class="w-full py-3 rounded-2xl bg-warm-accent hover:bg-warm-accent-hover text-white font-black text-sm transition-colors"
+                id="close-thanks-btn"
+                class="w-full py-3 px-5 rounded-2xl bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-black transition-colors"
             >
                 閉じる
             </button>
         </div>
     </div>
 
-    <!-- オンライン共有（Firebase Firestore）設定モーダル -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-warm-border space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-warm-accent-soft text-warm-accent mb-1">
-                        FIREBASE FIRESTORE
-                    </span>
-                    <h3 class="text-lg sm:text-xl font-black text-warm-text">オンライン共有設定</h3>
-                    <p class="text-xs font-bold text-warm-muted mt-0.5">
-                        Firebaseプロジェクト設定を入力すると、アクセスした全員のスパチャとランキングをリアルタイム同期します。
-                    </p>
-                </div>
-                <button
-                    id="close-sync-modal-btn"
-                    type="button"
-                    class="px-2.5 py-1 rounded-lg text-xs font-black text-warm-muted hover:text-warm-text bg-warm-bg border border-warm-border shrink-0"
-                >
-                    閉じる
-                </button>
-            </div>
-
-            <div class="rounded-2xl bg-warm-bg/70 border border-warm-border p-3 flex items-center justify-between gap-2 text-xs">
-                <div class="font-bold text-warm-text">
-                    接続状態：<span id="modal-connection-label" class="font-black text-warm-accent">ローカルデモモード</span>
-                </div>
-                <span id="modal-room-label" class="font-bold text-warm-muted truncate">room: public-default</span>
-            </div>
-
-            <div class="space-y-3">
-                <div class="space-y-1">
-                    <label for="sync-room-id" class="block text-xs font-black text-warm-text">共有ルームID（任意）</label>
-                    <input
-                        type="text"
-                        id="sync-room-id"
-                        maxlength="40"
-                        placeholder="public-default"
-                        class="w-full px-3 py-2 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-xs font-bold text-warm-text focus:outline-none"
-                    >
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <label for="firebase-config-input" class="block text-xs font-black text-warm-text">Firebase Config（JSON または JSオブジェクト形式）</label>
-                        <button
-                            id="fill-sample-config-btn"
-                            type="button"
-                            class="text-[11px] font-black text-warm-accent hover:underline"
-                        >
-                            テンプレート入力
-                        </button>
-                    </div>
-                    <textarea
-                        id="firebase-config-input"
-                        rows="6"
-                        placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
-                        class="w-full px-3 py-2 rounded-xl bg-warm-bg/40 focus:bg-white border border-warm-border focus:border-warm-accent text-xs font-mono text-warm-text focus:outline-none resize-y"
-                    ></textarea>
-                </div>
-
-                <p id="sync-modal-feedback" class="hidden text-xs font-bold rounded-xl px-3 py-2 border"></p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <button
-                        id="connect-firebase-btn"
-                        type="button"
-                        class="w-full py-2.5 px-4 rounded-xl bg-warm-accent hover:bg-warm-accent-hover text-white text-xs font-black transition-colors"
-                    >
-                        保存してオンライン同期を開始
-                    </button>
-                    <button
-                        id="disconnect-firebase-btn"
-                        type="button"
-                        class="w-full py-2.5 px-4 rounded-xl bg-warm-bg hover:bg-warm-border/50 text-warm-text border border-warm-border text-xs font-black transition-colors"
-                    >
-                        ローカルモードに戻す
-                    </button>
-                </div>
-
-                <div class="pt-3 border-t border-warm-border flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-warm-muted">ローカルデモの履歴を初期状態に戻す</span>
-                    <button
-                        id="reset-local-data-btn"
-                        type="button"
-                        class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black transition-colors shrink-0"
-                    >
-                        ローカルデータをリセット
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <!-- Firebase SDK (v11.6.1 モジュール読み込み) -->
     <script type="module">
-        import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
             getFirestore,
             collection,
             addDoc,
             onSnapshot
-        } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ストレージキー（オフライン時フォールバック用）
-        const DATA_KEY = 'oshi_superchat_messages_v1';
-        const STORAGE_MODE = 'FIREBASE';
-
-        // 【公開用】Firebase設定（サイトを開くと同時に自動接続）
+        // 埋め込み済みの Firebase 設定
         const EMBEDDED_FIREBASE_CONFIG = {
             apiKey: "AIzaSyAPStepSCYZjS0cgN3o6nxQb-lOeTHsS90",
             authDomain: "superchat-68434.firebaseapp.com",
@@ -439,500 +423,754 @@
             appId: "1:819206877468:web:179c119941bea1bcee0ad9",
             measurementId: "G-90VR3B2D1R"
         };
-        const EMBEDDED_ROOM_ID = 'public-default';
 
-        // デフォルト設定（固定値）
+        // アプリ基本設定
         const DEFAULT_CONFIG = {
-            title: '推しスパチャランキング',
-            status: 'いつでも気軽にスパチャOK',
-            icon: '推',
-            defaultOshi: '星野あかり',
-            thankTitle: 'ナイススパ！ありがとう！'
+            siteTitle: "推しスパチャランキング＆応援サイト",
+            siteSubtitle: "リアルタイム共有・神経衰弱クリアで送れる金額が2倍にアップ",
+            footerText: "推しスパチャランキング＆応援サイト — リアルタイム共有モード",
+            roomId: "main-stage",
+            initialAmount: 10
         };
 
-        // 初期サンプルデータ
-        const DEFAULT_MESSAGES = [
-            {
-                id: 'sample-1',
-                oshi: '星野あかり',
-                sender: '夜更かしリスナー',
-                amount: 10000,
-                message: '新衣装お披露目おめでとう！最高に可愛かったよ！',
-                timestamp: Date.now() - 1000 * 60 * 12
-            },
-            {
-                id: 'sample-2',
-                oshi: '蒼井レン',
-                sender: 'ゲスト',
-                amount: 5000,
-                message: 'ギター弾き語りめちゃくちゃ感動しました。また聴きたい！',
-                timestamp: Date.now() - 1000 * 60 * 40
-            },
-            {
-                id: 'sample-3',
-                oshi: '桜庭みお',
-                sender: 'カフェ好き',
-                amount: 2000,
-                message: '今日の雑談配信も面白かった〜！コーヒー代にしてね',
-                timestamp: Date.now() - 1000 * 60 * 95
-            },
-            {
-                id: 'sample-4',
-                oshi: '星野あかり',
-                sender: 'ゲスト',
-                amount: 1000,
-                message: 'いつも元気をもらっています。応援してるよ！',
-                timestamp: Date.now() - 1000 * 60 * 150
-            },
-            {
-                id: 'sample-5',
-                oshi: '白石カイ',
-                sender: 'ゲーム仲間',
-                amount: 500,
-                message: '昨日のランクマ神プレイすぎた！ナイスファイト！',
-                timestamp: Date.now() - 1000 * 60 * 240
-            }
-        ];
+        // 現在の送れる金額と神経衰弱クリア回数（初期値10円）
+        let currentSendableAmount = DEFAULT_CONFIG.initialAmount;
+        let memoryClearCount = 0;
+        // 2倍にしても Number.MAX_VALUE（約1.79e308）を超えない安全上限
+        const SAFE_DOUBLE_LIMIT = Number.MAX_VALUE / 2;
 
-        // 金額に応じたスパチャカラー定義（YouTube風）
-        function getSuperChatStyle(amount) {
-            if (amount >= 10000) {
-                return { label: '赤スパ', headerBg: '#D00000', bodyBg: '#E62117', headerText: '#FFFFFF', bodyText: '#FFFFFF' };
-            }
-            if (amount >= 5000) {
-                return { label: 'オレンジスパ', headerBg: '#E65100', bodyBg: '#F57C00', headerText: '#FFFFFF', bodyText: '#FFFFFF' };
-            }
-            if (amount >= 1000) {
-                return { label: 'イエロースパ', headerBg: '#FFB300', bodyBg: '#FFCA28', headerText: '#3E2723', bodyText: '#3E2723' };
-            }
-            if (amount >= 500) {
-                return { label: 'グリーンスパ', headerBg: '#0F9D58', bodyBg: '#1DE9B6', headerText: '#FFFFFF', bodyText: '#004D40' };
-            }
-            return { label: 'ブルースパ', headerBg: '#1565C0', bodyBg: '#1E88E5', headerText: '#FFFFFF', bodyText: '#FFFFFF' };
-        }
+        // オンラインデータ状態
+        let superchats = [];
+        let isOnlineConnected = false;
 
-        // XSS対策用エスケープ
-        function escapeHtml(str) {
-            return String(str)
+        // DOM 要素の取得
+        const syncStatusBanner = document.getElementById('sync-status-banner');
+        const syncStatusDot = document.getElementById('sync-status-dot');
+        const syncStatusText = document.getElementById('sync-status-text');
+        const syncCountBadge = document.getElementById('sync-count-badge');
+
+        const headerSendableAmount = document.getElementById('header-sendable-amount');
+        const headerClearCount = document.getElementById('header-clear-count');
+
+        const rankingList = document.getElementById('ranking-list');
+        const grandTotalAmount = document.getElementById('grand-total-amount');
+        const timelineList = document.getElementById('timeline-list');
+        const filterOshiSelect = document.getElementById('filter-oshi');
+
+        const superchatForm = document.getElementById('superchat-form');
+        const oshiNameInput = document.getElementById('oshi-name');
+        const senderNameInput = document.getElementById('sender-name');
+        const scAmountInput = document.getElementById('sc-amount');
+        const scMessageInput = document.getElementById('sc-message');
+        const messageCharCount = document.getElementById('message-char-count');
+        const scTierBadge = document.getElementById('sc-tier-badge');
+        const previewExactAmount = document.getElementById('preview-exact-amount');
+        const formErrorMsg = document.getElementById('form-error-msg');
+        const submitScBtn = document.getElementById('submit-sc-btn');
+        const submitAmountLabel = document.getElementById('submit-amount-label');
+
+        const scPreviewCard = document.getElementById('sc-preview-card');
+        const scPreviewHeader = document.getElementById('sc-preview-header');
+        const scPreviewBody = document.getElementById('sc-preview-body');
+        const scPreviewOshi = document.getElementById('sc-preview-oshi');
+        const scPreviewSender = document.getElementById('sc-preview-sender');
+        const scPreviewAmount = document.getElementById('sc-preview-amount');
+
+        const openMinigameBtn = document.getElementById('open-minigame-btn');
+        const minigameModal = document.getElementById('minigame-modal');
+        const closeMinigameBtn = document.getElementById('close-minigame-btn');
+        const resetMinigameBtn = document.getElementById('reset-minigame-btn');
+        const memoryGrid = document.getElementById('memory-grid');
+        const memoryMatchedCount = document.getElementById('memory-matched-count');
+        const memoryStatusMsg = document.getElementById('memory-status-msg');
+        const modalNextAmount = document.getElementById('modal-next-amount');
+
+        const thanksModal = document.getElementById('thanks-modal');
+        const closeThanksBtn = document.getElementById('close-thanks-btn');
+        const thanksCardHeader = document.getElementById('thanks-card-header');
+        const thanksCardBody = document.getElementById('thanks-card-body');
+        const thanksCardOshi = document.getElementById('thanks-card-oshi');
+        const thanksCardSender = document.getElementById('thanks-card-sender');
+        const thanksCardAmount = document.getElementById('thanks-card-amount');
+
+        // 金額に応じたスパチャカラー定義（10円〜青 / 500円〜緑 / 1000円〜黄 / 5000円〜橙 / 10000円〜赤 / 100000円〜黒）
+        const getSuperChatStyle = (amount) => {
+            const num = Number(amount) || 0;
+            if (num >= 100000) {
+                return {
+                    label: '黒',
+                    headerClass: 'bg-neutral-950 text-amber-300',
+                    bodyClass: 'bg-neutral-900 text-white',
+                    badgeClass: 'bg-neutral-950 text-amber-300 border border-amber-400/40'
+                };
+            }
+            if (num >= 10000) {
+                return {
+                    label: '赤',
+                    headerClass: 'bg-rose-600 text-white',
+                    bodyClass: 'bg-rose-500 text-white',
+                    badgeClass: 'bg-rose-600 text-white'
+                };
+            }
+            if (num >= 5000) {
+                return {
+                    label: 'オレンジ',
+                    headerClass: 'bg-orange-600 text-white',
+                    bodyClass: 'bg-orange-500 text-white',
+                    badgeClass: 'bg-orange-600 text-white'
+                };
+            }
+            if (num >= 1000) {
+                return {
+                    label: '黄',
+                    headerClass: 'bg-amber-400 text-zinc-950',
+                    bodyClass: 'bg-amber-300 text-zinc-950',
+                    badgeClass: 'bg-amber-400 text-zinc-950'
+                };
+            }
+            if (num >= 500) {
+                return {
+                    label: '緑',
+                    headerClass: 'bg-emerald-600 text-white',
+                    bodyClass: 'bg-emerald-500 text-white',
+                    badgeClass: 'bg-emerald-600 text-white'
+                };
+            }
+            return {
+                label: '青',
+                headerClass: 'bg-blue-600 text-white',
+                bodyClass: 'bg-blue-500 text-white',
+                badgeClass: 'bg-blue-600 text-white'
+            };
+        };
+
+        // 巨大桁数・20桁超え（10のテトレーション）対応の金額フォーマット
+        const formatYenAmount = (rawValue) => {
+            if (typeof rawValue === 'string' && rawValue.includes('↑↑')) {
+                return `¥${rawValue}`;
+            }
+            const num = Number(rawValue);
+            if (!Number.isFinite(num) || num < 0) return '¥0';
+
+            // 20桁以上（10^20 以上）は小数第一位までと 10 のテトレーション表記で表現
+            const absNum = Math.abs(num);
+            if (absNum >= 1e20) {
+                const log10Val = Math.log10(absNum);
+                // 10^x の指数部をテトレーション階層（10↑↑t）へ換算
+                const tetrationOrder = Math.max(2, Math.log10(Math.max(1.0001, log10Val)) + 1);
+                const mantissa = (absNum / Math.pow(10, Math.min(308, Math.floor(log10Val)))).toFixed(1);
+                return `¥${mantissa}×10↑↑${tetrationOrder.toFixed(1)}`;
+            }
+
+            if (absNum >= 1e12) {
+                return `¥${(num / 1e12).toFixed(1)}兆`;
+            }
+            if (absNum >= 1e8) {
+                return `¥${(num / 1e8).toFixed(1)}億`;
+            }
+            if (absNum >= 1e4) {
+                return `¥${(num / 1e4).toFixed(1)}万`;
+            }
+            return `¥${Math.round(num).toLocaleString('ja-JP')}`;
+        };
+
+        // 送信ボタン横の「10円」表記用フォーマット
+        const formatSendAmountLabel = (rawValue) => {
+            const yenText = formatYenAmount(rawValue);
+            return yenText.startsWith('¥') ? `${yenText.slice(1)}円` : `${yenText}円`;
+        };
+
+        // 正確な数値表記（ホバー・詳細表示用）
+        const formatExactYen = (rawValue) => {
+            const num = Number(rawValue);
+            if (!Number.isFinite(num)) return String(rawValue || '¥0');
+            if (Math.abs(num) >= 1e20) {
+                return `${num.toExponential(2)}円`;
+            }
+            return `¥${Math.round(num).toLocaleString('ja-JP')}`;
+        };
+
+        // HTML エスケープ
+        const escapeHtml = (str) => {
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
-        }
+        };
 
-        // メッセージデータの読み込み・保存（オフラインフォールバック用）
-        function loadMessages() {
-            try {
-                const raw = localStorage.getItem(DATA_KEY);
-                const parsed = raw ? JSON.parse(raw) : null;
-                return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_MESSAGES];
-            } catch (e) {
-                return [...DEFAULT_MESSAGES];
+        // 現在の送れる金額を画面に反映
+        const syncSendableAmountUI = () => {
+            const canDouble = Number.isFinite(currentSendableAmount) && currentSendableAmount <= SAFE_DOUBLE_LIMIT;
+            if (scAmountInput) {
+                scAmountInput.value = String(currentSendableAmount);
             }
-        }
-
-        function saveMessages(list) {
-            try {
-                localStorage.setItem(DATA_KEY, JSON.stringify(list));
-            } catch (e) {}
-        }
-
-        // アプリ状態
-        const config = { ...DEFAULT_CONFIG };
-        let messages = loadMessages();
-        const activeRoomId = EMBEDDED_ROOM_ID;
-        let isOnlineConnected = false;
-        let unsubscribeMessages = null;
-        let currentFirestore = null;
-
-        // DOM要素
-        const topModeBannerEl = document.getElementById('top-mode-banner');
-        const syncStatusDotEl = document.getElementById('sync-status-dot');
-        const syncStatusTextEl = document.getElementById('sync-status-text');
-        const footerStorageNoteEl = document.getElementById('footer-storage-note');
-
-        const headerIconEl = document.getElementById('header-icon');
-        const headerTitleEl = document.getElementById('header-title');
-        const headerStatusEl = document.getElementById('header-status');
-        const rankingListEl = document.getElementById('ranking-list');
-        const timelineListEl = document.getElementById('timeline-list');
-        const timelineCountEl = document.getElementById('timeline-count');
-        const formSectionEl = document.getElementById('form-section');
-        const superchatForm = document.getElementById('superchat-form');
-        const senderNameInput = document.getElementById('sender-name');
-        const oshiNameInput = document.getElementById('oshi-name');
-        const scAmountInput = document.getElementById('sc-amount');
-        const scMessageInput = document.getElementById('sc-message');
-        const scPreviewHeader = document.getElementById('sc-preview-header');
-        const scPreviewBody = document.getElementById('sc-preview-body');
-        const scPreviewSender = document.getElementById('sc-preview-sender');
-        const scPreviewOshi = document.getElementById('sc-preview-oshi');
-        const scPreviewAmount = document.getElementById('sc-preview-amount');
-        const scPreviewMessage = document.getElementById('sc-preview-body');
-        const scTierBadge = document.getElementById('sc-tier-badge');
-        const submitAmountLabel = document.getElementById('submit-amount-label');
-        const formErrorEl = document.getElementById('form-error');
-
-        // お礼モーダル要素
-        const thankModal = document.getElementById('thank-modal');
-        const modalThankTitle = document.getElementById('modal-thank-title');
-        const modalScHeader = document.getElementById('modal-sc-header');
-        const modalScBody = document.getElementById('modal-sc-body');
-        const modalScSender = document.getElementById('modal-sc-sender');
-        const modalScAmount = document.getElementById('modal-sc-amount');
-        const closeModalBtn = document.getElementById('close-modal-btn');
-
-        // 接続状態のUI更新
-        function updateConnectionUI(statusMessage) {
-            if (isOnlineConnected) {
-                topModeBannerEl.className = 'bg-neutral-900 border-b border-neutral-800 text-neutral-100 text-xs sm:text-sm font-bold text-center py-2 px-4 tracking-wide';
-                topModeBannerEl.textContent = 'オンライン共有中 — みんなのスパチャと合計金額がリアルタイムで同期されます。';
-
-                syncStatusDotEl.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                syncStatusTextEl.textContent = 'オンライン共有中';
-                footerStorageNoteEl.textContent = 'みんなのスパチャと合計金額が自動でリアルタイム共有されます。';
-            } else {
-                topModeBannerEl.className = 'bg-neutral-800 border-b border-neutral-700 text-neutral-200 text-xs sm:text-sm font-bold text-center py-2 px-4 tracking-wide';
-                topModeBannerEl.textContent = statusMessage || 'オンライン共有に接続中...';
-
-                syncStatusDotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
-                syncStatusTextEl.textContent = '接続中...';
-                footerStorageNoteEl.textContent = 'ネットワークに接続すると最新のスパチャと自動で同期されます。';
+            if (headerSendableAmount) {
+                headerSendableAmount.textContent = formatYenAmount(currentSendableAmount);
             }
-        }
-
-        // Firestoreリスナーの解除と初期化
-        function stopFirestoreListener() {
-            if (typeof unsubscribeMessages === 'function') {
-                unsubscribeMessages();
-                unsubscribeMessages = null;
+            if (submitAmountLabel) {
+                submitAmountLabel.textContent = formatSendAmountLabel(currentSendableAmount);
             }
-            currentFirestore = null;
-            isOnlineConnected = false;
-        }
-
-        function startFirestoreSync() {
-            stopFirestoreListener();
-            updateConnectionUI('オンライン共有に接続中...');
-
-            try {
-                const appName = `oshi-superchat-${activeRoomId}`;
-                const existingApp = getApps().find(a => a.name === appName);
-                const app = existingApp ? getApp(appName) : initializeApp(EMBEDDED_FIREBASE_CONFIG, appName);
-
-                // 認証の待機なしで即座にFirestoreへ接続（高速化）
-                const db = getFirestore(app);
-                currentFirestore = db;
-
-                const messagesColRef = collection(db, 'superchat_rooms', activeRoomId, 'superchats');
-
-                unsubscribeMessages = onSnapshot(
-                    messagesColRef,
-                    (snapshot) => {
-                        isOnlineConnected = true;
-                        const remoteList = [];
-                        snapshot.forEach((docSnap) => {
-                            const d = docSnap.data() || {};
-                            remoteList.push({
-                                id: docSnap.id,
-                                oshi: String(d.oshi || config.defaultOshi || '推し').trim(),
-                                sender: String(d.sender || 'ゲスト').trim(),
-                                amount: Number(d.amount) || 0,
-                                message: String(d.message || '').trim(),
-                                timestamp: Number(d.timestamp) || Date.now()
-                            });
-                        });
-
-                        // 新しい順に並び替えて最大200件を表示（高速・インデックス不要）
-                        remoteList.sort((a, b) => b.timestamp - a.timestamp);
-                        messages = remoteList.slice(0, 200);
-
-                        renderRanking();
-                        renderTimeline();
-                        updateConnectionUI();
-                    },
-                    (err) => {
-                        console.error('Firestore read error:', err);
-                        isOnlineConnected = false;
-                        updateConnectionUI(`接続エラー（${err.code || 'ルールを確認してください'}）`);
-                    }
-                );
-            } catch (initErr) {
-                console.error('Firestore init error:', initErr);
-                isOnlineConnected = false;
-                updateConnectionUI('接続エラー（設定を確認してください）');
+            if (headerClearCount) {
+                headerClearCount.textContent = `${memoryClearCount}回`;
             }
-        }
-
-        // 設定を画面へ反映
-        function applyConfigToUI() {
-            headerIconEl.textContent = config.icon;
-            headerTitleEl.textContent = config.title;
-            headerStatusEl.textContent = config.status;
-            modalThankTitle.textContent = config.thankTitle;
-            if (!oshiNameInput.value.trim()) {
-                oshiNameInput.value = config.defaultOshi;
+            if (modalNextAmount) {
+                modalNextAmount.textContent = canDouble
+                    ? formatYenAmount(currentSendableAmount * 2)
+                    : '上限到達';
             }
-        }
+            if (openMinigameBtn) {
+                openMinigameBtn.disabled = !canDouble;
+                openMinigameBtn.title = canDouble
+                    ? '神経衰弱をクリアして送れる金額を2倍にする'
+                    : '数値表現の限界手前に到達しているため、これ以上2倍にできません';
+                openMinigameBtn.classList.toggle('opacity-50', !canDouble);
+                openMinigameBtn.classList.toggle('cursor-not-allowed', !canDouble);
+            }
+            updateLivePreview();
+        };
 
-        // ライブプレビューのリアルタイム更新
-        function updateLivePreview() {
-            const rawAmount = parseInt(scAmountInput.value, 10);
-            const amount = !isNaN(rawAmount) && rawAmount > 0 ? rawAmount : 0;
+        // ライブプレビュー更新
+        const updateLivePreview = () => {
+            const oshi = (oshiNameInput?.value || '').trim() || '星野あかり';
+            const sender = (senderNameInput?.value || '').trim() || 'ゲスト';
+            const message = (scMessageInput?.value || '').trim() || 'いつも最高の配信・活動をありがとう！これからも全力で応援しています！';
+            const amount = Number(scAmountInput?.value) || currentSendableAmount;
             const style = getSuperChatStyle(amount);
 
-            const sender = senderNameInput.value.trim() || 'ゲスト';
-            const oshi = oshiNameInput.value.trim() || config.defaultOshi || '推し';
-            const message = scMessageInput.value.trim();
+            if (scTierBadge) {
+                scTierBadge.textContent = style.label;
+                scTierBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${style.badgeClass}`;
+            }
 
-            scPreviewHeader.style.backgroundColor = style.headerBg;
-            scPreviewHeader.style.color = style.headerText;
-            scPreviewBody.style.backgroundColor = style.bodyBg;
-            scPreviewBody.style.color = style.bodyText;
+            if (scPreviewHeader) {
+                scPreviewHeader.className = `px-4 py-2.5 flex items-center justify-between gap-2 ${style.headerClass}`;
+            }
+            if (scPreviewBody) {
+                scPreviewBody.className = `px-4 py-3 text-sm font-medium break-words ${style.bodyClass}`;
+            }
 
-            scPreviewSender.textContent = sender;
-            scPreviewOshi.textContent = `→ ${oshi}さん`;
-            scPreviewAmount.textContent = amount > 0 ? `¥${amount.toLocaleString()}` : '¥0';
-            scPreviewMessage.textContent = message || '（ここにメッセージが表示されます）';
+            if (scPreviewOshi) scPreviewOshi.textContent = `推し：${oshi}`;
+            if (scPreviewSender) scPreviewSender.textContent = sender;
+            if (scPreviewAmount) scPreviewAmount.textContent = formatYenAmount(amount);
+            if (scPreviewBody) scPreviewBody.textContent = message;
+            if (previewExactAmount) previewExactAmount.textContent = formatExactYen(amount);
+            if (messageCharCount) {
+                messageCharCount.textContent = `${(scMessageInput?.value || '').length} / 200`;
+            }
+        };
 
-            scTierBadge.textContent = style.label;
-            scTierBadge.style.backgroundColor = style.headerBg;
-            scTierBadge.style.color = style.headerText;
+        // ランキング描画（推しごとの合計金額を集計）
+        const renderRanking = () => {
+            if (!rankingList) return;
 
-            submitAmountLabel.textContent = amount > 0 ? `¥${amount.toLocaleString()}` : '¥0';
-        }
-
-        // ランキング描画（横長の行を縦一列に並べるレイアウト）
-        function renderRanking() {
-            const totals = new Map();
-            messages.forEach(item => {
-                const name = (item.oshi || '推し').trim();
-                const current = totals.get(name) || { name, total: 0, count: 0 };
-                current.total += Number(item.amount) || 0;
-                current.count += 1;
-                totals.set(name, current);
-            });
-
-            const sorted = Array.from(totals.values()).sort((a, b) => b.total - a.total);
-            if (sorted.length === 0) {
-                rankingListEl.innerHTML = `<p class="text-sm text-warm-muted text-center py-6">まだスパチャがありません。</p>`;
+            if (!isOnlineConnected && superchats.length === 0) {
+                rankingList.innerHTML = `
+                    <div class="py-12 text-center text-sm text-zinc-500 font-medium">
+                        オンラインランキングを読み込み中...
+                    </div>
+                `;
+                if (grandTotalAmount) grandTotalAmount.textContent = '¥0';
                 return;
             }
 
-            rankingListEl.innerHTML = sorted.map((entry, idx) => {
-                const rank = idx + 1;
-                let badgeClass = 'bg-warm-bg text-warm-muted border border-warm-border';
-                let rowClass = 'bg-warm-bg/60 border-warm-border hover:border-warm-accent/60 hover:bg-warm-bg';
-                let rankLabel = `${rank}位`;
+            const totalsMap = new Map();
+            let grandTotal = 0;
 
-                if (rank === 1) {
-                    badgeClass = 'bg-neutral-900 text-white shadow-sm';
-                    rowClass = 'bg-neutral-100 border-neutral-900 hover:bg-neutral-200/70';
-                    rankLabel = '1位';
-                } else if (rank === 2) {
-                    badgeClass = 'bg-neutral-700 text-white shadow-sm';
-                    rowClass = 'bg-neutral-50 border-neutral-400 hover:border-neutral-600';
-                    rankLabel = '2位';
-                } else if (rank === 3) {
-                    badgeClass = 'bg-neutral-500 text-white shadow-sm';
-                    rowClass = 'bg-white border-neutral-300 hover:border-neutral-500';
-                    rankLabel = '3位';
+            for (const item of superchats) {
+                const oshi = String(item.oshi || '未指定').trim() || '未指定';
+                const amt = Number(item.amount) || 0;
+                grandTotal += amt;
+                const current = totalsMap.get(oshi) || { oshi, total: 0, count: 0 };
+                current.total += amt;
+                current.count += 1;
+                totalsMap.set(oshi, current);
+            }
+
+            if (grandTotalAmount) {
+                grandTotalAmount.textContent = formatYenAmount(grandTotal);
+                grandTotalAmount.title = formatExactYen(grandTotal);
+            }
+
+            const sorted = Array.from(totalsMap.values()).sort((a, b) => b.total - a.total);
+
+            if (sorted.length === 0) {
+                rankingList.innerHTML = `
+                    <div class="py-12 text-center text-sm text-zinc-500 font-medium">
+                        まだスパチャがありません。最初の1件を送ってみましょう！
+                    </div>
+                `;
+                return;
+            }
+
+            rankingList.innerHTML = sorted.map((entry, idx) => {
+                const rank = idx + 1;
+                const medalBadge = rank === 1
+                    ? 'bg-zinc-950 text-amber-300 border-zinc-950'
+                    : rank === 2
+                        ? 'bg-zinc-700 text-white border-zinc-700'
+                        : rank === 3
+                            ? 'bg-zinc-500 text-white border-zinc-500'
+                            : 'bg-zinc-100 text-zinc-700 border-zinc-200';
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-warm-card hover:bg-zinc-100/80 border border-warm-border transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-xl border text-xs font-black flex items-center justify-center shrink-0 ${medalBadge}">
+                                ${rank}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-sm sm:text-base font-black text-warm-text truncate">${escapeHtml(entry.oshi)}</div>
+                                <div class="text-[11px] text-zinc-500 font-semibold">${entry.count}件の応援</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0" title="${escapeHtml(formatExactYen(entry.total))}">
+                            <div class="text-sm sm:text-base font-black text-zinc-950">${escapeHtml(formatYenAmount(entry.total))}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // 絞り込みセレクトの更新
+        const updateOshiFilterOptions = () => {
+            if (!filterOshiSelect) return;
+            const prevValue = filterOshiSelect.value || 'ALL';
+            const uniqueOshis = Array.from(new Set(
+                superchats.map(item => String(item.oshi || '').trim()).filter(Boolean)
+            ));
+
+            filterOshiSelect.innerHTML = `<option value="ALL">すべての推し</option>` + uniqueOshis.map(name =>
+                `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+            ).join('');
+
+            filterOshiSelect.value = uniqueOshis.includes(prevValue) ? prevValue : 'ALL';
+        };
+
+        // タイムライン描画（カラーカード維持）
+        const renderTimeline = () => {
+            if (!timelineList) return;
+
+            if (!isOnlineConnected && superchats.length === 0) {
+                timelineList.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">
+                        オンラインタイムラインを読み込み中...
+                    </div>
+                `;
+                return;
+            }
+
+            const selectedOshi = filterOshiSelect ? filterOshiSelect.value : 'ALL';
+            const filtered = selectedOshi === 'ALL'
+                ? superchats
+                : superchats.filter(item => item.oshi === selectedOshi);
+
+            if (filtered.length === 0) {
+                timelineList.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">
+                        表示できるスパチャがありません。
+                    </div>
+                `;
+                return;
+            }
+
+            timelineList.innerHTML = filtered.slice(0, 60).map(item => {
+                const style = getSuperChatStyle(item.amount);
+                const dateLabel = item.timestamp
+                    ? new Date(Number(item.timestamp)).toLocaleString('ja-JP', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })
+                    : '';
+
+                return `
+                    <article class="rounded-2xl overflow-hidden shadow-card border border-black/10 animate-fade-slide-up flex flex-col">
+                        <div class="px-4 py-2.5 flex items-center justify-between gap-2 ${style.headerClass}">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-extrabold opacity-90 truncate">推し：${escapeHtml(item.oshi)}</div>
+                                <div class="text-sm font-black truncate">${escapeHtml(item.sender || 'ゲスト')}</div>
+                            </div>
+                            <div class="text-base font-black shrink-0" title="${escapeHtml(formatExactYen(item.amount))}">
+                                ${escapeHtml(formatYenAmount(item.amount))}
+                            </div>
+                        </div>
+                        <div class="px-4 py-3 flex-1 flex flex-col justify-between gap-2 ${style.bodyClass}">
+                            <p class="text-sm font-medium break-words whitespace-pre-line">
+                                ${escapeHtml(item.message || '応援しています！')}
+                            </p>
+                            <div class="text-[11px] opacity-80 text-right font-semibold">
+                                ${escapeHtml(dateLabel)}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        };
+
+        // 紙吹雪演出
+        const launchConfetti = () => {
+            const colors = ['#09090b', '#e11d48', '#f59e0b', '#10b981', '#2563eb'];
+            for (let i = 0; i < 24; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.width = `${6 + Math.random() * 7}px`;
+                piece.style.height = `${10 + Math.random() * 10}px`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+                piece.style.animationDelay = `${Math.random() * 0.25}s`;
+                document.body.appendChild(piece);
+
+                setTimeout(() => {
+                    piece.remove();
+                }, 3200);
+            }
+        };
+
+        // 神経衰弱ミニゲーム（4×4・数字1〜8が最初から見える状態で8ペア揃える）
+        let memoryCards = [];
+        let selectedCardIndices = [];
+        let isCheckingPair = false;
+        let savedFormDraft = null;
+        const initMemoryGame = () => {
+            const pairs = [];
+            for (let num = 1; num <= 8; num++) {
+                pairs.push({ id: `${num}-a`, value: num, matched: false });
+                pairs.push({ id: `${num}-b`, value: num, matched: false });
+            }
+            // フィッシャー・イェーツシャッフル
+            for (let i = pairs.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+            }
+            memoryCards = pairs;
+            selectedCardIndices = [];
+            isCheckingPair = false;
+            if (memoryStatusMsg) {
+                memoryStatusMsg.textContent = '同じ数字のカードを2枚クリックしてください';
+            }
+            renderMemoryGrid();
+        };
+
+        const renderMemoryGrid = () => {
+            if (!memoryGrid) return;
+            const matchedPairs = memoryCards.filter(c => c.matched).length / 2;
+            if (memoryMatchedCount) {
+                memoryMatchedCount.textContent = String(matchedPairs);
+            }
+
+            memoryGrid.innerHTML = memoryCards.map((card, index) => {
+                const isSelected = selectedCardIndices.includes(index);
+                let cardStyle = 'bg-white hover:bg-zinc-100 text-zinc-950 border-zinc-300 shadow-sm';
+                if (card.matched) {
+                    cardStyle = 'bg-zinc-950 text-emerald-300 border-zinc-950 opacity-85 cursor-default';
+                } else if (isSelected) {
+                    cardStyle = 'bg-zinc-800 text-white border-zinc-950 ring-2 ring-zinc-950/30';
                 }
 
                 return `
                     <button
                         type="button"
-                        data-oshi="${escapeHtml(entry.name)}"
-                        class="ranking-item w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 transition-all active:scale-[0.99] ${rowClass}"
+                        data-index="${index}"
+                        class="h-14 rounded-2xl border text-lg font-black transition-all flex items-center justify-center select-none ${cardStyle}"
                     >
-                        <div class="flex items-center gap-3 min-w-0 flex-1">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-black shrink-0 ${badgeClass}">
-                                ${rankLabel}
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm sm:text-base font-black text-warm-text truncate">${escapeHtml(entry.name)}</p>
-                            </div>
-                            <span class="text-xs font-bold text-warm-muted bg-white/80 px-2.5 py-0.5 rounded-full border border-black/5 shrink-0">
-                                ${entry.count}件
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
-                            <span class="text-sm sm:text-base font-black text-warm-accent">¥${entry.total.toLocaleString()}</span>
-                            <span class="text-xs font-bold text-warm-muted hidden sm:inline">宛先に入力</span>
-                        </div>
+                        ${card.value}
                     </button>
                 `;
             }).join('');
 
-            // ランキングクリックで宛先を自動入力＋スクロール
-            rankingListEl.querySelectorAll('.ranking-item').forEach(btn => {
+            memoryGrid.querySelectorAll('button[data-index]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    oshiNameInput.value = btn.dataset.oshi;
-                    updateLivePreview();
-                    formSectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    setTimeout(() => scMessageInput.focus(), 450);
+                    const idx = Number(btn.getAttribute('data-index'));
+                    handleMemoryCardClick(idx);
                 });
             });
-        }
+        };
 
-        // 最近のスパチャ（タイムライン）描画
-        function renderTimeline() {
-            timelineCountEl.textContent = `${messages.length}件`;
-            if (messages.length === 0) {
-                timelineListEl.innerHTML = `<p class="text-sm text-warm-muted text-center py-4">まだスパチャがありません。</p>`;
-                return;
-            }
+        const handleMemoryCardClick = (index) => {
+            if (isCheckingPair) return;
+            const card = memoryCards[index];
+            if (!card || card.matched) return;
+            if (selectedCardIndices.includes(index)) return;
 
-            timelineListEl.innerHTML = messages.map(item => {
-                const style = getSuperChatStyle(item.amount);
-                const msgText = item.message && item.message.trim()
-                    ? escapeHtml(item.message)
-                    : '（メッセージなし・応援スパチャ！）';
+            selectedCardIndices.push(index);
+            renderMemoryGrid();
 
-                return `
-                    <article class="rounded-2xl overflow-hidden shadow-card border border-black/10">
-                        <div class="px-4 py-2.5 flex items-center justify-between gap-2 font-bold" style="background-color: ${style.headerBg}; color: ${style.headerText};">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-sm truncate">${escapeHtml(item.sender)}</span>
-                                <span class="text-xs opacity-90 truncate">→ ${escapeHtml(item.oshi)}さん</span>
-                            </div>
-                            <span class="text-sm sm:text-base font-black shrink-0">¥${Number(item.amount).toLocaleString()}</span>
-                        </div>
-                        <div class="px-4 py-3 text-sm font-bold leading-relaxed break-words" style="background-color: ${style.bodyBg}; color: ${style.bodyText};">
-                            ${msgText}
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
+            if (selectedCardIndices.length < 2) return;
 
-        // 紙吹雪アニメーション
-        function launchConfetti() {
-            const colors = ['#ff6b4a', '#ffd166', '#06d6a0', '#118ab2', '#ef476f', '#a78bfa'];
-            for (let i = 0; i < 42; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                piece.style.left = `${Math.random() * 100}vw`;
-                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                piece.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
-                piece.style.animationDelay = `${Math.random() * 0.35}s`;
-                document.body.appendChild(piece);
-                setTimeout(() => piece.remove(), 3600);
-            }
-        }
+            const [firstIdx, secondIdx] = selectedCardIndices;
+            const firstCard = memoryCards[firstIdx];
+            const secondCard = memoryCards[secondIdx];
 
-        // 入力変更時にライブプレビュー更新
-        [scAmountInput, oshiNameInput, senderNameInput, scMessageInput].forEach(el => {
-            el.addEventListener('input', updateLivePreview);
-        });
+            if (firstCard.value === secondCard.value) {
+                firstCard.matched = true;
+                secondCard.matched = true;
+                selectedCardIndices = [];
+                renderMemoryGrid();
 
-        // スパチャ送信処理（オンライン共有対応＋ローカルフォールバック）
-        superchatForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            formErrorEl.classList.add('hidden');
-
-            const oshi = oshiNameInput.value.trim();
-            const amount = parseInt(scAmountInput.value, 10);
-            const sender = senderNameInput.value.trim() || 'ゲスト';
-            const message = scMessageInput.value.trim();
-
-            if (!oshi) {
-                formErrorEl.textContent = '推しの名前（宛先）を入力してください。';
-                formErrorEl.classList.remove('hidden');
-                oshiNameInput.focus();
-                return;
-            }
-            if (isNaN(amount) || amount < 10) {
-                formErrorEl.textContent = '金額は10円以上で入力してください。';
-                formErrorEl.classList.remove('hidden');
-                scAmountInput.focus();
-                return;
-            }
-
-            const newItem = {
-                id: `sc-${Date.now()}`,
-                oshi,
-                sender,
-                amount,
-                message,
-                timestamp: Date.now()
-            };
-
-            if (currentFirestore) {
-                try {
-                    const messagesColRef = collection(currentFirestore, 'superchat_rooms', activeRoomId, 'superchats');
-                    await addDoc(messagesColRef, {
-                        oshi: newItem.oshi,
-                        sender: newItem.sender,
-                        amount: newItem.amount,
-                        message: newItem.message,
-                        timestamp: newItem.timestamp,
-                        storage: STORAGE_MODE
-                    });
-
-                    isOnlineConnected = true;
-                    updateConnectionUI();
-                } catch (writeErr) {
-                    console.error('Firestore write error:', writeErr);
-                    isOnlineConnected = false;
-                    formErrorEl.textContent = `オンライン送信に失敗しました（${writeErr.code || 'エラー'}）`;
-                    formErrorEl.classList.remove('hidden');
-                    updateConnectionUI(`送信エラー（${writeErr.code || 'ルールを確認してください'}）`);
-                    return;
+                const allMatched = memoryCards.every(c => c.matched);
+                if (allMatched) {
+                    memoryClearCount += 1;
+                    if (currentSendableAmount <= SAFE_DOUBLE_LIMIT) {
+                        currentSendableAmount = currentSendableAmount * 2;
+                    }
+                    syncSendableAmountUI();
+                    // 神経衰弱クリア前に保持していた入力内容を維持・復元
+                    if (savedFormDraft) {
+                        if (oshiNameInput) oshiNameInput.value = savedFormDraft.oshi;
+                        if (senderNameInput) senderNameInput.value = savedFormDraft.sender;
+                        if (scMessageInput) scMessageInput.value = savedFormDraft.message;
+                        updateLivePreview();
+                    }
+                    if (memoryStatusMsg) {
+                        memoryStatusMsg.textContent = `クリア！送れる金額が ${formatYenAmount(currentSendableAmount)} になりました！`;
+                    }
+                    launchConfetti();
+                    setTimeout(() => {
+                        closeMinigameModal();
+                    }, 750);
+                } else if (memoryStatusMsg) {
+                    memoryStatusMsg.textContent = `数字「${firstCard.value}」のペアを揃えました！`;
                 }
             } else {
-                messages.unshift(newItem);
-                saveMessages(messages);
+                isCheckingPair = true;
+                if (memoryStatusMsg) {
+                    memoryStatusMsg.textContent = '数字が異なります。もう一度選んでください。';
+                }
+                setTimeout(() => {
+                    selectedCardIndices = [];
+                    isCheckingPair = false;
+                    renderMemoryGrid();
+                }, 450);
+            }
+        };
+
+        const openMinigameModal = () => {
+            if (!Number.isFinite(currentSendableAmount) || currentSendableAmount > SAFE_DOUBLE_LIMIT) {
+                syncSendableAmountUI();
+                return;
+            }
+            // モーダルを開く時点の入力内容を退避してクリア後も維持できるようにする
+            savedFormDraft = {
+                oshi: oshiNameInput ? oshiNameInput.value : '',
+                sender: senderNameInput ? senderNameInput.value : '',
+                message: scMessageInput ? scMessageInput.value : ''
+            };
+            syncSendableAmountUI();
+            initMemoryGame();
+            if (minigameModal) {
+                minigameModal.classList.remove('hidden');
+                minigameModal.classList.add('flex');
+            }
+        };
+
+        const closeMinigameModal = () => {
+            // 閉じたあとも入力内容が消えないよう最新状態を反映
+            if (savedFormDraft) {
+                if (oshiNameInput && oshiNameInput.value === '') oshiNameInput.value = savedFormDraft.oshi;
+                if (senderNameInput && senderNameInput.value === '') senderNameInput.value = savedFormDraft.sender;
+                if (scMessageInput && scMessageInput.value === '') scMessageInput.value = savedFormDraft.message;
+                updateLivePreview();
+            }
+            if (minigameModal) {
+                minigameModal.classList.add('hidden');
+                minigameModal.classList.remove('flex');
+            }
+        };
+
+        // サンクスモーダル表示
+        const openThanksModal = (payload) => {
+            const style = getSuperChatStyle(payload.amount);
+            if (thanksCardHeader) {
+                thanksCardHeader.className = `px-4 py-2.5 flex items-center justify-between ${style.headerClass}`;
+            }
+            if (thanksCardBody) {
+                thanksCardBody.className = `px-4 py-3 text-sm font-medium break-words ${style.bodyClass}`;
+            }
+            if (thanksCardOshi) thanksCardOshi.textContent = `推し：${payload.oshi}`;
+            if (thanksCardSender) thanksCardSender.textContent = payload.sender;
+            if (thanksCardAmount) thanksCardAmount.textContent = formatYenAmount(payload.amount);
+            if (thanksCardBody) thanksCardBody.textContent = payload.message || '応援ありがとう！';
+
+            if (thanksModal) {
+                thanksModal.classList.remove('hidden');
+                thanksModal.classList.add('flex');
+            }
+        };
+
+        const closeThanksModal = () => {
+            if (thanksModal) {
+                thanksModal.classList.add('hidden');
+                thanksModal.classList.remove('flex');
+            }
+        };
+
+        // ステータスバナー更新
+        const setSyncBanner = (state, message) => {
+            if (!syncStatusBanner || !syncStatusDot || !syncStatusText) return;
+            syncStatusText.textContent = message;
+
+            if (state === 'online') {
+                syncStatusBanner.className = 'w-full bg-zinc-950 text-white border-b border-zinc-800 transition-colors duration-200';
+                syncStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+            } else if (state === 'error') {
+                syncStatusBanner.className = 'w-full bg-rose-950 text-rose-100 border-b border-rose-800 transition-colors duration-200';
+                syncStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
+            } else {
+                syncStatusBanner.className = 'w-full bg-zinc-900 text-zinc-100 border-b border-zinc-800 transition-colors duration-200';
+                syncStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+            }
+        };
+
+        // Firestore リアルタイム接続（ページ起動と同時に接続）
+        let db = null;
+        let messagesColRef = null;
+
+        const initRealtimeSync = () => {
+            try {
+                const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
+                db = getFirestore(app);
+                messagesColRef = collection(db, 'superchat_rooms', DEFAULT_CONFIG.roomId, 'superchats');
+
+                onSnapshot(
+                    messagesColRef,
+                    (snapshot) => {
+                        const rows = [];
+                        snapshot.forEach((docSnap) => {
+                            const data = docSnap.data() || {};
+                            rows.push({
+                                id: docSnap.id,
+                                oshi: String(data.oshi || '').trim(),
+                                sender: String(data.sender || 'ゲスト').trim() || 'ゲスト',
+                                amount: Number(data.amount) || 0,
+                                message: String(data.message || '').trim(),
+                                timestamp: Number(data.timestamp) || 0
+                            });
+                        });
+
+                        rows.sort((a, b) => b.timestamp - a.timestamp);
+                        superchats = rows;
+                        isOnlineConnected = true;
+
+                        if (syncCountBadge) {
+                            syncCountBadge.textContent = `${superchats.length}件`;
+                        }
+                        setSyncBanner('online', 'オンライン共有中（リアルタイム同期）');
+                        updateOshiFilterOptions();
+                        renderRanking();
+                        renderTimeline();
+                    },
+                    (err) => {
+                        console.error('Firestore snapshot error:', err);
+                        isOnlineConnected = false;
+                        const code = err?.code ? ` (${err.code})` : '';
+                        setSyncBanner('error', `オンライン接続エラー${code} — Firebaseのルール公開状態をご確認ください`);
+                        renderRanking();
+                        renderTimeline();
+                    }
+                );
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                isOnlineConnected = false;
+                setSyncBanner('error', 'オンライン初期化エラー — 設定を確認してください');
                 renderRanking();
                 renderTimeline();
             }
+        };
 
-            // お礼モーダル表示
-            const style = getSuperChatStyle(amount);
-            modalScHeader.style.backgroundColor = style.headerBg;
-            modalScHeader.style.color = style.headerText;
-            modalScBody.style.backgroundColor = style.bodyBg;
-            modalScBody.style.color = style.bodyText;
-            modalScSender.textContent = `${sender} → ${oshi}さん`;
-            modalScAmount.textContent = `¥${amount.toLocaleString()}`;
-            modalScBody.textContent = message || '（メッセージなし・応援スパチャ！）';
+        // スパチャ送信処理
+        const sendSuperChatToFirestore = async (e) => {
+            e.preventDefault();
+            if (formErrorMsg) {
+                formErrorMsg.classList.add('hidden');
+                formErrorMsg.textContent = '';
+            }
 
-            thankModal.classList.remove('hidden');
-            thankModal.classList.add('flex');
-            launchConfetti();
+            const now = Date.now();
+            const oshi = (oshiNameInput?.value || '').trim();
+            const sender = (senderNameInput?.value || '').trim() || 'ゲスト';
+            const message = (scMessageInput?.value || '').trim() || '応援しています！';
+            const amount = Number(currentSendableAmount);
 
-            // メッセージ欄のみクリアしてプレビュー更新
-            scMessageInput.value = '';
-            updateLivePreview();
+            if (!oshi) {
+                if (formErrorMsg) {
+                    formErrorMsg.textContent = '推しの名前を入力してください。';
+                    formErrorMsg.classList.remove('hidden');
+                }
+                oshiNameInput?.focus();
+                return;
+            }
+
+            if (!messagesColRef) {
+                if (formErrorMsg) {
+                    formErrorMsg.textContent = 'オンラインデータベースに接続できていません。';
+                    formErrorMsg.classList.remove('hidden');
+                }
+                return;
+            }
+
+            try {
+                if (submitScBtn) {
+                    submitScBtn.disabled = true;
+                    submitScBtn.innerHTML = '<span>送信中...</span>';
+                }
+
+                const payload = {
+                    oshi,
+                    sender,
+                    amount,
+                    message,
+                    timestamp: now
+                };
+
+                await addDoc(messagesColRef, payload);
+
+                if (scMessageInput) {
+                    scMessageInput.value = '';
+                }
+                updateLivePreview();
+                launchConfetti();
+                openThanksModal(payload);
+            } catch (err) {
+                console.error('Failed to send superchat:', err);
+                const code = err?.code ? ` (${err.code})` : '';
+                if (formErrorMsg) {
+                    formErrorMsg.textContent = `送信に失敗しました${code}。Firestoreのルールをご確認ください。`;
+                    formErrorMsg.classList.remove('hidden');
+                }
+            } finally {
+                if (submitScBtn) {
+                    submitScBtn.disabled = false;
+                    submitScBtn.innerHTML = `<span>スパチャを送信する</span><span id="submit-amount-label" class="px-2.5 py-0.5 rounded-lg bg-white/15 text-white text-xs sm:text-sm font-black">${escapeHtml(formatSendAmountLabel(currentSendableAmount))}</span>`;
+                }
+            }
+        };
+
+        // イベントリスナー登録
+        oshiNameInput?.addEventListener('input', updateLivePreview);
+        senderNameInput?.addEventListener('input', updateLivePreview);
+        scMessageInput?.addEventListener('input', updateLivePreview);
+        filterOshiSelect?.addEventListener('change', renderTimeline);
+        superchatForm?.addEventListener('submit', sendSuperChatToFirestore);
+
+        openMinigameBtn?.addEventListener('click', openMinigameModal);
+        closeMinigameBtn?.addEventListener('click', closeMinigameModal);
+        resetMinigameBtn?.addEventListener('click', initMemoryGame);
+        minigameModal?.addEventListener('click', (e) => {
+            if (e.target === minigameModal) closeMinigameModal();
         });
 
-        // お礼モーダル閉じる
-        function closeThankModal() {
-            thankModal.classList.add('hidden');
-            thankModal.classList.remove('flex');
-        }
-        closeModalBtn.addEventListener('click', closeThankModal);
-        thankModal.addEventListener('click', (e) => {
-            if (e.target === thankModal) closeThankModal();
+        closeThanksBtn?.addEventListener('click', closeThanksModal);
+        thanksModal?.addEventListener('click', (e) => {
+            if (e.target === thanksModal) closeThanksModal();
         });
 
-        // オフライン・オンライン検知
-        window.addEventListener('online', () => {
-            startFirestoreSync();
-        });
-
-        window.addEventListener('offline', () => {
-            isOnlineConnected = false;
-            updateConnectionUI('オフライン（一時的にローカル表示しています）');
-        });
-
-        // 初期化（サイトを開くと同時に自動でオンライン共有へ接続）
-        applyConfigToUI();
-        updateLivePreview();
-        renderRanking();
-        renderTimeline();
-        startFirestoreSync();
+        // 初期表示とオンライン接続開始
+        syncSendableAmountUI();
+        initRealtimeSync();
     </script>
 </body>
 </html>
