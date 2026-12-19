@@ -219,7 +219,7 @@
                                     id="oshi-name"
                                     required
                                     maxlength="30"
-                                    placeholder="例：星野あかり"
+                                    placeholder="例：hikakin"
                                     class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all"
                                 >
                             </div>
@@ -232,7 +232,7 @@
                                     type="text"
                                     id="sender-name"
                                     maxlength="24"
-                                    placeholder="例：ゲスト"
+                                    placeholder="例：匿名"
                                     class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all"
                                 >
                             </div>
@@ -250,7 +250,7 @@
                                 id="sc-message"
                                 rows="3"
                                 maxlength="200"
-                                placeholder="いつも最高の配信・活動をありがとう！これからも全力で応援しています！"
+                                placeholder="応援してます！"
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all resize-none"
                             ></textarea>
                         </div>
@@ -264,13 +264,13 @@
                             <div id="sc-preview-card" class="rounded-2xl overflow-hidden shadow-md border border-black/10 transition-all duration-200">
                                 <div id="sc-preview-header" class="px-4 py-2.5 flex items-center justify-between gap-2 bg-blue-600 text-white">
                                     <div class="min-w-0">
-                                        <div id="sc-preview-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：星野あかり</div>
-                                        <div id="sc-preview-sender" class="text-sm font-black truncate">ゲスト</div>
+                                        <div id="sc-preview-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：hikakin</div>
+                                        <div id="sc-preview-sender" class="text-sm font-black truncate">匿名</div>
                                     </div>
                                     <div id="sc-preview-amount" class="text-base sm:text-lg font-black shrink-0">¥10</div>
                                 </div>
                                 <div id="sc-preview-body" class="px-4 py-3 bg-blue-500 text-white text-sm font-medium break-words">
-                                    いつも最高の配信・活動をありがとう！これからも全力で応援しています！
+                                    応援してます！
                                 </div>
                             </div>
                         </div>
@@ -394,8 +394,8 @@
             <div id="thanks-card-preview" class="rounded-2xl overflow-hidden text-left shadow-md border border-black/10">
                 <div id="thanks-card-header" class="px-4 py-2.5 flex items-center justify-between bg-blue-600 text-white">
                     <div class="min-w-0">
-                        <div id="thanks-card-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：星野あかり</div>
-                        <div id="thanks-card-sender" class="text-sm font-black truncate">ゲスト</div>
+                        <div id="thanks-card-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：hikakin</div>
+                        <div id="thanks-card-sender" class="text-sm font-black truncate">匿名</div>
                     </div>
                     <div id="thanks-card-amount" class="text-base font-black shrink-0">¥10</div>
                 </div>
@@ -645,9 +645,9 @@
 
         // ライブプレビュー更新
         const updateLivePreview = () => {
-            const oshi = (oshiNameInput?.value || '').trim() || '星野あかり';
-            const sender = (senderNameInput?.value || '').trim() || 'ゲスト';
-            const message = (scMessageInput?.value || '').trim() || 'いつも最高の配信・活動をありがとう！これからも全力で応援しています！';
+            const oshi = (oshiNameInput?.value || '').trim() || 'hikakin';
+            const sender = (senderNameInput?.value || '').trim() || '匿名';
+            const message = (scMessageInput?.value || '').trim() || '応援してます！';
             const amount = Number(scAmountInput?.value) || currentSendableAmount;
             const style = getSuperChatStyle(amount);
 
@@ -803,7 +803,7 @@
                         <div class="px-4 py-2.5 flex items-center justify-between gap-2 ${style.headerClass}">
                             <div class="min-w-0">
                                 <div class="text-[11px] font-extrabold opacity-90 truncate">推し：${escapeHtml(item.oshi)}</div>
-                                <div class="text-sm font-black truncate">${escapeHtml(item.sender || 'ゲスト')}</div>
+                                <div class="text-sm font-black truncate">${escapeHtml(item.sender || '匿名')}</div>
                             </div>
                             <div class="text-base font-black shrink-0" title="${escapeHtml(formatExactYen(item.amount))}">
                                 ${escapeHtml(formatYenAmount(item.amount))}
@@ -811,7 +811,7 @@
                         </div>
                         <div class="px-4 py-3 flex-1 flex flex-col justify-between gap-2 ${style.bodyClass}">
                             <p class="text-sm font-medium break-words whitespace-pre-line">
-                                ${escapeHtml(item.message || '応援しています！')}
+                                ${escapeHtml(item.message || '応援してます！')}
                             </p>
                             <div class="text-[11px] opacity-80 text-right font-semibold">
                                 ${escapeHtml(dateLabel)}
@@ -1056,7 +1056,7 @@
                             rows.push({
                                 id: docSnap.id,
                                 oshi: String(data.oshi || '').trim(),
-                                sender: String(data.sender || 'ゲスト').trim() || 'ゲスト',
+                                sender: String(data.sender || '匿名').trim() || '匿名',
                                 amount: Number(data.amount) || 0,
                                 message: String(data.message || '').trim(),
                                 timestamp: Number(data.timestamp) || 0
@@ -1103,8 +1103,8 @@
 
             const now = Date.now();
             const oshi = (oshiNameInput?.value || '').trim();
-            const sender = (senderNameInput?.value || '').trim() || 'ゲスト';
-            const message = (scMessageInput?.value || '').trim() || '応援しています！';
+            const sender = (senderNameInput?.value || '').trim() || '匿名';
+            const message = (scMessageInput?.value || '').trim() || '応援してます！';
             const amount = Number(currentSendableAmount);
 
             if (!oshi) {
