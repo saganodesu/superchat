@@ -1,29 +1,27 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <!-- ビューポート設定（モバイル・タブレット・デスクトップ対応） -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>推しスパチャランキング＆応援サイト</title>
 
     <!-- X（Twitter）・SNS共有用 OGP / Twitter Card メタタグ -->
+    <meta name="description" content="リアルタイム共有・神経衰弱クリアで送れる金額が2倍にアップ！推しランキングとスパチャ応援を楽しめるサイトです。">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="無限推しスパチャ">
-    <meta property="og:url" content="https://saganodesu.github.io/superchat/">
+    <meta property="og:title" content="推しスパチャランキング＆応援サイト">
+    <meta property="og:description" content="リアルタイム共有・神経衰弱クリアで送れる金額が2倍にアップ！推しランキングとスパチャ応援を楽しめるサイトです。">
+    <meta property="og:site_name" content="推しスパチャランキング＆応援サイト">
     <meta property="og:image" content="https://raw.githubusercontent.com/saganodesu/superchat/main/142230.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="無限推しスパチャ">
+    <meta name="twitter:title" content="推しスパチャランキング＆応援サイト">
+    <meta name="twitter:description" content="リアルタイム共有・神経衰弱クリアで送れる金額が2倍にアップ！推しランキングとスパチャ応援を楽しめるサイトです。">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/saganodesu/superchat/main/142230.png">
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 
-    <!-- Tailwind テーマトークン（モノトーン高級感ベース） -->
     <script>
         tailwind.config = {
             theme: {
@@ -55,7 +53,6 @@
     </script>
 
     <style>
-        /* 全体のベーススタイルとスクロールバー調整 */
         body {
             background-color: #f4f4f5;
             color: #09090b;
@@ -80,7 +77,6 @@
             background: #a1a1aa;
         }
 
-        /* 紙吹雪アニメーション */
         @keyframes confettiFall {
             0% {
                 transform: translateY(-12px) rotate(0deg);
@@ -100,7 +96,6 @@
             animation: confettiFall linear forwards;
         }
 
-        /* カード登場アニメーション */
         @keyframes fadeSlideUp {
             from {
                 opacity: 0;
@@ -119,7 +114,7 @@
 </head>
 <body class="min-h-screen bg-warm-bg text-warm-text font-sans antialiased selection:bg-zinc-900 selection:text-white">
 
-    <!-- オンライン状態・エラー通知バナー -->
+    <!-- オンライン状態通知バナー -->
     <div id="sync-status-banner" class="w-full bg-zinc-950 text-white border-b border-zinc-800 transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -151,7 +146,6 @@
                 </div>
             </div>
 
-            <!-- 現在の送れる金額＆神経衰弱クリア回数 -->
             <div class="flex items-center gap-2.5 shrink-0">
                 <div class="px-3.5 py-2 rounded-xl bg-zinc-100 border border-zinc-200 text-xs">
                     <span class="text-zinc-500 font-semibold">現在の送付額:</span>
@@ -165,9 +159,8 @@
         </div>
     </header>
 
-    <!-- メインコンテンツレイアウト -->
+    <!-- メインコンテンツ -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        <!-- 上段：左に推しランキング / 右に投稿フォーム＆リアルタイムプレビュー -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
             <!-- 左カラム：推し別スパチャ合計ランキング -->
@@ -183,10 +176,9 @@
                     </div>
                 </div>
 
-                <!-- ランキングリスト -->
                 <div id="ranking-list" class="space-y-3 custom-scrollbar max-h-[620px] overflow-y-auto pr-1">
                     <div class="py-12 text-center text-sm text-zinc-500 font-medium">
-                        オンラインランキングを読み込み中...
+                        ランキングを読み込み中...
                     </div>
                 </div>
             </section>
@@ -205,7 +197,6 @@
                     </div>
 
                     <form id="superchat-form" class="space-y-5">
-                        <!-- 推し名・送り主 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="min-w-0 space-y-1.5">
                                 <label for="oshi-name" class="block text-xs font-black text-warm-text">
@@ -216,7 +207,7 @@
                                     id="oshi-name"
                                     required
                                     maxlength="30"
-                                    placeholder="例：hikakin"
+                                    placeholder="例：星野あかり"
                                     class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all"
                                 >
                             </div>
@@ -229,13 +220,12 @@
                                     type="text"
                                     id="sender-name"
                                     maxlength="24"
-                                    placeholder="例：匿名"
+                                    placeholder="例：ゲスト"
                                     class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-bold placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all"
                                 >
                             </div>
                         </div>
 
-                        <!-- 応援メッセージ -->
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between">
                                 <label for="sc-message" class="block text-xs font-black text-warm-text">
@@ -247,7 +237,7 @@
                                 id="sc-message"
                                 rows="3"
                                 maxlength="200"
-                                placeholder="応援してます！"
+                                placeholder="いつも最高の配信・活動をありがとう！これからも全力で応援しています！"
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 focus:bg-white border border-warm-border focus:border-zinc-950 text-warm-text text-sm font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-all resize-none"
                             ></textarea>
                         </div>
@@ -261,21 +251,19 @@
                             <div id="sc-preview-card" class="rounded-2xl overflow-hidden shadow-md border border-black/10 transition-all duration-200">
                                 <div id="sc-preview-header" class="px-4 py-2.5 flex items-center justify-between gap-2 bg-blue-600 text-white">
                                     <div class="min-w-0">
-                                        <div id="sc-preview-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：hikakin</div>
-                                        <div id="sc-preview-sender" class="text-sm font-black truncate">匿名</div>
+                                        <div id="sc-preview-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：星野あかり</div>
+                                        <div id="sc-preview-sender" class="text-sm font-black truncate">ゲスト</div>
                                     </div>
                                     <div id="sc-preview-amount" class="text-base sm:text-lg font-black shrink-0">¥10</div>
                                 </div>
                                 <div id="sc-preview-body" class="px-4 py-3 bg-blue-500 text-white text-sm font-medium break-words">
-                                    応援してます！
+                                    いつも最高の配信・活動をありがとう！これからも全力で応援しています！
                                 </div>
                             </div>
                         </div>
 
-                        <!-- エラーメッセージ表示欄 -->
                         <div id="form-error-msg" class="hidden px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold"></div>
 
-                        <!-- 送信ボタン＆神経衰弱ボタン -->
                         <div class="flex flex-col sm:flex-row gap-3">
                             <button
                                 type="submit"
@@ -303,7 +291,7 @@
             </section>
         </div>
 
-        <!-- 下段：最新のスパチャタイムライン（カラーカード維持） -->
+        <!-- 下段：最新のスパチャタイムライン -->
         <section aria-labelledby="timeline-heading" class="mt-8 bg-warm-surface border border-warm-border rounded-3xl p-5 sm:p-7 shadow-soft">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 mb-6 border-b border-warm-border">
                 <div>
@@ -311,7 +299,6 @@
                     <h2 id="timeline-heading" class="text-lg sm:text-xl font-black text-warm-text">最新のスパチャ一覧</h2>
                 </div>
 
-                <!-- 推しフィルター -->
                 <div class="flex items-center gap-2">
                     <label for="filter-oshi" class="text-xs font-bold text-zinc-600 shrink-0">絞り込み:</label>
                     <select
@@ -325,18 +312,17 @@
 
             <div id="timeline-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">
-                    オンラインタイムラインを読み込み中...
+                    タイムラインを読み込み中...
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- フッター -->
     <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-zinc-500">
         <p id="footer-text">推しスパチャランキング＆応援サイト — リアルタイム共有モード</p>
     </footer>
 
-    <!-- 神経衰弱ミニゲームモーダル（4×4・数字が見える状態で1〜8の8ペアを揃えると送れる金額が2倍） -->
+    <!-- 神経衰弱ミニゲームモーダル -->
     <div id="minigame-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm">
         <div class="w-full max-w-md bg-white border border-zinc-200 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 animate-fade-slide-up">
             <div class="flex items-start justify-between gap-3">
@@ -368,7 +354,6 @@
                 </button>
             </div>
 
-            <!-- 4×4 グリッド -->
             <div id="memory-grid" class="grid grid-cols-4 gap-2.5"></div>
 
             <div id="memory-status-msg" class="text-center text-xs font-extrabold text-zinc-600 min-h-[18px]">
@@ -377,7 +362,7 @@
         </div>
     </div>
 
-    <!-- 送信完了サンクスモーダル（カラープレビュー維持） -->
+    <!-- 送信完了サンクスモーダル -->
     <div id="thanks-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm">
         <div class="w-full max-w-md bg-white border border-zinc-200 rounded-3xl p-6 shadow-2xl space-y-5 text-center animate-fade-slide-up">
             <div class="w-12 h-12 mx-auto rounded-2xl bg-zinc-950 text-white flex items-center justify-center text-xl font-black">
@@ -385,14 +370,14 @@
             </div>
             <div class="space-y-1">
                 <h3 class="text-xl font-black text-zinc-950">スパチャを送信しました！</h3>
-                <p class="text-xs sm:text-sm text-zinc-600">オンラインランキングとタイムラインに反映されました。</p>
+                <p class="text-xs sm:text-sm text-zinc-600">ランキングとタイムラインに反映されました。</p>
             </div>
 
             <div id="thanks-card-preview" class="rounded-2xl overflow-hidden text-left shadow-md border border-black/10">
                 <div id="thanks-card-header" class="px-4 py-2.5 flex items-center justify-between bg-blue-600 text-white">
                     <div class="min-w-0">
-                        <div id="thanks-card-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：hikakin</div>
-                        <div id="thanks-card-sender" class="text-sm font-black truncate">匿名</div>
+                        <div id="thanks-card-oshi" class="text-xs font-extrabold opacity-90 truncate">推し：星野あかり</div>
+                        <div id="thanks-card-sender" class="text-sm font-black truncate">ゲスト</div>
                     </div>
                     <div id="thanks-card-amount" class="text-base font-black shrink-0">¥10</div>
                 </div>
@@ -411,7 +396,7 @@
         </div>
     </div>
 
-    <!-- Firebase SDK (v11.6.1 モジュール読み込み) -->
+    <!-- Firebase SDK (Firestore + Realtime Database 両対応) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -420,8 +405,13 @@
             addDoc,
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getDatabase,
+            ref,
+            push,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-        // 埋め込み済みの Firebase 設定
         const EMBEDDED_FIREBASE_CONFIG = {
             apiKey: "AIzaSyAPStepSCYZjS0cgN3o6nxQb-lOeTHsS90",
             authDomain: "superchat-68434.firebaseapp.com",
@@ -433,26 +423,92 @@
             measurementId: "G-90VR3B2D1R"
         };
 
-        // アプリ基本設定
         const DEFAULT_CONFIG = {
-            siteTitle: "推しスパチャランキング＆応援サイト",
-            siteSubtitle: "リアルタイム共有・神経衰弱クリアで送れる金額が2倍にアップ",
-            footerText: "推しスパチャランキング＆応援サイト — リアルタイム共有モード",
             roomId: "main-stage",
             initialAmount: 10
         };
 
-        // 現在の送れる金額と神経衰弱クリア回数（初期値10円）
-        let currentSendableAmount = DEFAULT_CONFIG.initialAmount;
-        let memoryClearCount = 0;
-        // 2倍にしても Number.MAX_VALUE（約1.79e308）を超えない安全上限
+        const STORAGE_KEY_AMOUNT = 'oshi_sc_sendable_amount_v1';
+        const STORAGE_KEY_CLEARS = 'oshi_sc_memory_clears_v1';
+        const STORAGE_KEY_SUPERCHATS = 'oshi_sc_entries_v1';
+
+        const loadSavedProgress = () => {
+            try {
+                const rawAmount = localStorage.getItem(STORAGE_KEY_AMOUNT);
+                const rawClears = localStorage.getItem(STORAGE_KEY_CLEARS);
+                const parsedAmount = rawAmount !== null ? Number(rawAmount) : DEFAULT_CONFIG.initialAmount;
+                const parsedClears = rawClears !== null ? parseInt(rawClears, 10) : 0;
+
+                return {
+                    amount: Number.isFinite(parsedAmount) && parsedAmount >= DEFAULT_CONFIG.initialAmount
+                        ? parsedAmount
+                        : DEFAULT_CONFIG.initialAmount,
+                    clears: Number.isFinite(parsedClears) && parsedClears >= 0
+                        ? parsedClears
+                        : 0
+                };
+            } catch (_) {
+                return { amount: DEFAULT_CONFIG.initialAmount, clears: 0 };
+            }
+        };
+
+        const saveProgress = (amount, clears) => {
+            try {
+                localStorage.setItem(STORAGE_KEY_AMOUNT, String(amount));
+                localStorage.setItem(STORAGE_KEY_CLEARS, String(clears));
+            } catch (_) {}
+        };
+
+        const loadLocalSuperchats = () => {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SUPERCHATS);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map((data, idx) => ({
+                    id: String(data?.id || `local-${idx}`),
+                    oshi: String(data?.oshi || '').trim(),
+                    sender: String(data?.sender || 'ゲスト').trim() || 'ゲスト',
+                    amount: Number(data?.amount) || 0,
+                    message: String(data?.message || '').trim(),
+                    timestamp: Number(data?.timestamp) || 0
+                })).filter(item => item.oshi);
+            } catch (_) {
+                return [];
+            }
+        };
+
+        const saveLocalSuperchats = (rows) => {
+            try {
+                localStorage.setItem(STORAGE_KEY_SUPERCHATS, JSON.stringify(rows));
+            } catch (_) {}
+        };
+
+        const mergeSuperchats = (...lists) => {
+            const map = new Map();
+            for (const list of lists) {
+                for (const row of (list || [])) {
+                    if (!row || !row.oshi) continue;
+                    const key = String(row.id || `${row.timestamp}-${row.oshi}-${row.amount}`);
+                    if (!map.has(key)) {
+                        map.set(key, row);
+                    }
+                }
+            }
+            return Array.from(map.values()).sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+        };
+
+        const initialProgress = loadSavedProgress();
+        let currentSendableAmount = initialProgress.amount;
+        let memoryClearCount = initialProgress.clears;
         const SAFE_DOUBLE_LIMIT = Number.MAX_VALUE / 2;
 
-        // オンラインデータ状態
         let superchats = [];
-        let isOnlineConnected = false;
+        let firestoreRows = [];
+        let rtdbRows = [];
+        let hasActiveCloudSource = false;
 
-        // DOM 要素の取得
+        // DOM 参照
         const syncStatusBanner = document.getElementById('sync-status-banner');
         const syncStatusDot = document.getElementById('sync-status-dot');
         const syncStatusText = document.getElementById('sync-status-text');
@@ -469,7 +525,6 @@
         const superchatForm = document.getElementById('superchat-form');
         const oshiNameInput = document.getElementById('oshi-name');
         const senderNameInput = document.getElementById('sender-name');
-        const scAmountInput = document.getElementById('sc-amount');
         const scMessageInput = document.getElementById('sc-message');
         const messageCharCount = document.getElementById('message-char-count');
         const scTierBadge = document.getElementById('sc-tier-badge');
@@ -478,7 +533,6 @@
         const submitScBtn = document.getElementById('submit-sc-btn');
         const submitAmountLabel = document.getElementById('submit-amount-label');
 
-        const scPreviewCard = document.getElementById('sc-preview-card');
         const scPreviewHeader = document.getElementById('sc-preview-header');
         const scPreviewBody = document.getElementById('sc-preview-body');
         const scPreviewOshi = document.getElementById('sc-preview-oshi');
@@ -502,7 +556,6 @@
         const thanksCardSender = document.getElementById('thanks-card-sender');
         const thanksCardAmount = document.getElementById('thanks-card-amount');
 
-        // 金額に応じたスパチャカラー定義（10円〜青 / 500円〜緑 / 1000円〜黄 / 5000円〜橙 / 10000円〜赤 / 100000円〜黒）
         const getSuperChatStyle = (amount) => {
             const num = Number(amount) || 0;
             if (num >= 100000) {
@@ -553,7 +606,7 @@
             };
         };
 
-        // 巨大桁数・20桁超え（10のテトレーション）対応の金額フォーマット
+        // 20桁以上で 10↑↑ テトレーション表記
         const formatYenAmount = (rawValue) => {
             if (typeof rawValue === 'string' && rawValue.includes('↑↑')) {
                 return `¥${rawValue}`;
@@ -561,45 +614,31 @@
             const num = Number(rawValue);
             if (!Number.isFinite(num) || num < 0) return '¥0';
 
-            // 20桁以上（10^20 以上）は小数第一位までと 10 のテトレーション表記で表現
             const absNum = Math.abs(num);
             if (absNum >= 1e20) {
                 const log10Val = Math.log10(absNum);
-                // 10^x の指数部をテトレーション階層（10↑↑t）へ換算
                 const tetrationOrder = Math.max(2, Math.log10(Math.max(1.0001, log10Val)) + 1);
                 const mantissa = (absNum / Math.pow(10, Math.min(308, Math.floor(log10Val)))).toFixed(1);
                 return `¥${mantissa}×10↑↑${tetrationOrder.toFixed(1)}`;
             }
-
-            if (absNum >= 1e12) {
-                return `¥${(num / 1e12).toFixed(1)}兆`;
-            }
-            if (absNum >= 1e8) {
-                return `¥${(num / 1e8).toFixed(1)}億`;
-            }
-            if (absNum >= 1e4) {
-                return `¥${(num / 1e4).toFixed(1)}万`;
-            }
+            if (absNum >= 1e12) return `¥${(num / 1e12).toFixed(1)}兆`;
+            if (absNum >= 1e8) return `¥${(num / 1e8).toFixed(1)}億`;
+            if (absNum >= 1e4) return `¥${(num / 1e4).toFixed(1)}万`;
             return `¥${Math.round(num).toLocaleString('ja-JP')}`;
         };
 
-        // 送信ボタン横の「10円」表記用フォーマット
         const formatSendAmountLabel = (rawValue) => {
             const yenText = formatYenAmount(rawValue);
             return yenText.startsWith('¥') ? `${yenText.slice(1)}円` : `${yenText}円`;
         };
 
-        // 正確な数値表記（ホバー・詳細表示用）
         const formatExactYen = (rawValue) => {
             const num = Number(rawValue);
             if (!Number.isFinite(num)) return String(rawValue || '¥0');
-            if (Math.abs(num) >= 1e20) {
-                return `${num.toExponential(2)}円`;
-            }
+            if (Math.abs(num) >= 1e20) return `${num.toExponential(2)}円`;
             return `¥${Math.round(num).toLocaleString('ja-JP')}`;
         };
 
-        // HTML エスケープ
         const escapeHtml = (str) => {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -609,81 +648,45 @@
                 .replace(/'/g, '&#39;');
         };
 
-        // 現在の送れる金額を画面に反映
         const syncSendableAmountUI = () => {
             const canDouble = Number.isFinite(currentSendableAmount) && currentSendableAmount <= SAFE_DOUBLE_LIMIT;
-            if (scAmountInput) {
-                scAmountInput.value = String(currentSendableAmount);
-            }
-            if (headerSendableAmount) {
-                headerSendableAmount.textContent = formatYenAmount(currentSendableAmount);
-            }
-            if (submitAmountLabel) {
-                submitAmountLabel.textContent = formatSendAmountLabel(currentSendableAmount);
-            }
-            if (headerClearCount) {
-                headerClearCount.textContent = `${memoryClearCount}回`;
-            }
+            if (headerSendableAmount) headerSendableAmount.textContent = formatYenAmount(currentSendableAmount);
+            if (submitAmountLabel) submitAmountLabel.textContent = formatSendAmountLabel(currentSendableAmount);
+            if (headerClearCount) headerClearCount.textContent = `${memoryClearCount}回`;
             if (modalNextAmount) {
-                modalNextAmount.textContent = canDouble
-                    ? formatYenAmount(currentSendableAmount * 2)
-                    : '上限到達';
+                modalNextAmount.textContent = canDouble ? formatYenAmount(currentSendableAmount * 2) : '上限到達';
             }
             if (openMinigameBtn) {
                 openMinigameBtn.disabled = !canDouble;
-                openMinigameBtn.title = canDouble
-                    ? '神経衰弱をクリアして送れる金額を2倍にする'
-                    : '数値表現の限界手前に到達しているため、これ以上2倍にできません';
                 openMinigameBtn.classList.toggle('opacity-50', !canDouble);
                 openMinigameBtn.classList.toggle('cursor-not-allowed', !canDouble);
             }
             updateLivePreview();
         };
 
-        // ライブプレビュー更新
         const updateLivePreview = () => {
-            const oshi = (oshiNameInput?.value || '').trim() || 'hikakin';
-            const sender = (senderNameInput?.value || '').trim() || '匿名';
-            const message = (scMessageInput?.value || '').trim() || '応援してます！';
-            const amount = Number(scAmountInput?.value) || currentSendableAmount;
+            const oshi = (oshiNameInput?.value || '').trim() || '星野あかり';
+            const sender = (senderNameInput?.value || '').trim() || 'ゲスト';
+            const message = (scMessageInput?.value || '').trim() || 'いつも最高の配信・活動をありがとう！これからも全力で応援しています！';
+            const amount = Number(currentSendableAmount) || 10;
             const style = getSuperChatStyle(amount);
 
             if (scTierBadge) {
                 scTierBadge.textContent = style.label;
                 scTierBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold shadow-sm ${style.badgeClass}`;
             }
-
-            if (scPreviewHeader) {
-                scPreviewHeader.className = `px-4 py-2.5 flex items-center justify-between gap-2 ${style.headerClass}`;
-            }
-            if (scPreviewBody) {
-                scPreviewBody.className = `px-4 py-3 text-sm font-medium break-words ${style.bodyClass}`;
-            }
-
+            if (scPreviewHeader) scPreviewHeader.className = `px-4 py-2.5 flex items-center justify-between gap-2 ${style.headerClass}`;
+            if (scPreviewBody) scPreviewBody.className = `px-4 py-3 text-sm font-medium break-words ${style.bodyClass}`;
             if (scPreviewOshi) scPreviewOshi.textContent = `推し：${oshi}`;
             if (scPreviewSender) scPreviewSender.textContent = sender;
             if (scPreviewAmount) scPreviewAmount.textContent = formatYenAmount(amount);
             if (scPreviewBody) scPreviewBody.textContent = message;
             if (previewExactAmount) previewExactAmount.textContent = formatExactYen(amount);
-            if (messageCharCount) {
-                messageCharCount.textContent = `${(scMessageInput?.value || '').length} / 200`;
-            }
+            if (messageCharCount) messageCharCount.textContent = `${(scMessageInput?.value || '').length} / 200`;
         };
 
-        // ランキング描画（推しごとの合計金額を集計）
         const renderRanking = () => {
             if (!rankingList) return;
-
-            if (!isOnlineConnected && superchats.length === 0) {
-                rankingList.innerHTML = `
-                    <div class="py-12 text-center text-sm text-zinc-500 font-medium">
-                        オンラインランキングを読み込み中...
-                    </div>
-                `;
-                if (grandTotalAmount) grandTotalAmount.textContent = '¥0';
-                return;
-            }
-
             const totalsMap = new Map();
             let grandTotal = 0;
 
@@ -691,10 +694,10 @@
                 const oshi = String(item.oshi || '未指定').trim() || '未指定';
                 const amt = Number(item.amount) || 0;
                 grandTotal += amt;
-                const current = totalsMap.get(oshi) || { oshi, total: 0, count: 0 };
-                current.total += amt;
-                current.count += 1;
-                totalsMap.set(oshi, current);
+                const cur = totalsMap.get(oshi) || { oshi, total: 0, count: 0 };
+                cur.total += amt;
+                cur.count += 1;
+                totalsMap.set(oshi, cur);
             }
 
             if (grandTotalAmount) {
@@ -703,13 +706,8 @@
             }
 
             const sorted = Array.from(totalsMap.values()).sort((a, b) => b.total - a.total);
-
             if (sorted.length === 0) {
-                rankingList.innerHTML = `
-                    <div class="py-12 text-center text-sm text-zinc-500 font-medium">
-                        まだスパチャがありません。最初の1件を送ってみましょう！
-                    </div>
-                `;
+                rankingList.innerHTML = `<div class="py-12 text-center text-sm text-zinc-500 font-medium">まだスパチャがありません。最初の1件を送ってみましょう！</div>`;
                 return;
             }
 
@@ -722,13 +720,10 @@
                         : rank === 3
                             ? 'bg-zinc-500 text-white border-zinc-500'
                             : 'bg-zinc-100 text-zinc-700 border-zinc-200';
-
                 return `
                     <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-warm-card hover:bg-zinc-100/80 border border-warm-border transition-colors">
                         <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-8 h-8 rounded-xl border text-xs font-black flex items-center justify-center shrink-0 ${medalBadge}">
-                                ${rank}
-                            </span>
+                            <span class="w-8 h-8 rounded-xl border text-xs font-black flex items-center justify-center shrink-0 ${medalBadge}">${rank}</span>
                             <div class="min-w-0">
                                 <div class="text-sm sm:text-base font-black text-warm-text truncate">${escapeHtml(entry.oshi)}</div>
                                 <div class="text-[11px] text-zinc-500 font-semibold">${entry.count}件の応援</div>
@@ -742,84 +737,49 @@
             }).join('');
         };
 
-        // 絞り込みセレクトの更新
         const updateOshiFilterOptions = () => {
             if (!filterOshiSelect) return;
             const prevValue = filterOshiSelect.value || 'ALL';
-            const uniqueOshis = Array.from(new Set(
-                superchats.map(item => String(item.oshi || '').trim()).filter(Boolean)
-            ));
-
+            const uniqueOshis = Array.from(new Set(superchats.map(item => String(item.oshi || '').trim()).filter(Boolean)));
             filterOshiSelect.innerHTML = `<option value="ALL">すべての推し</option>` + uniqueOshis.map(name =>
                 `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
             ).join('');
-
             filterOshiSelect.value = uniqueOshis.includes(prevValue) ? prevValue : 'ALL';
         };
 
-        // タイムライン描画（カラーカード維持）
         const renderTimeline = () => {
             if (!timelineList) return;
-
-            if (!isOnlineConnected && superchats.length === 0) {
-                timelineList.innerHTML = `
-                    <div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">
-                        オンラインタイムラインを読み込み中...
-                    </div>
-                `;
-                return;
-            }
-
             const selectedOshi = filterOshiSelect ? filterOshiSelect.value : 'ALL';
-            const filtered = selectedOshi === 'ALL'
-                ? superchats
-                : superchats.filter(item => item.oshi === selectedOshi);
+            const filtered = selectedOshi === 'ALL' ? superchats : superchats.filter(item => item.oshi === selectedOshi);
 
             if (filtered.length === 0) {
-                timelineList.innerHTML = `
-                    <div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">
-                        表示できるスパチャがありません。
-                    </div>
-                `;
+                timelineList.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-zinc-500 font-medium">表示できるスパチャがありません。</div>`;
                 return;
             }
 
             timelineList.innerHTML = filtered.slice(0, 60).map(item => {
                 const style = getSuperChatStyle(item.amount);
                 const dateLabel = item.timestamp
-                    ? new Date(Number(item.timestamp)).toLocaleString('ja-JP', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    })
+                    ? new Date(Number(item.timestamp)).toLocaleString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
                     : '';
-
                 return `
                     <article class="rounded-2xl overflow-hidden shadow-card border border-black/10 animate-fade-slide-up flex flex-col">
                         <div class="px-4 py-2.5 flex items-center justify-between gap-2 ${style.headerClass}">
                             <div class="min-w-0">
                                 <div class="text-[11px] font-extrabold opacity-90 truncate">推し：${escapeHtml(item.oshi)}</div>
-                                <div class="text-sm font-black truncate">${escapeHtml(item.sender || '匿名')}</div>
+                                <div class="text-sm font-black truncate">${escapeHtml(item.sender || 'ゲスト')}</div>
                             </div>
-                            <div class="text-base font-black shrink-0" title="${escapeHtml(formatExactYen(item.amount))}">
-                                ${escapeHtml(formatYenAmount(item.amount))}
-                            </div>
+                            <div class="text-base font-black shrink-0" title="${escapeHtml(formatExactYen(item.amount))}">${escapeHtml(formatYenAmount(item.amount))}</div>
                         </div>
                         <div class="px-4 py-3 flex-1 flex flex-col justify-between gap-2 ${style.bodyClass}">
-                            <p class="text-sm font-medium break-words whitespace-pre-line">
-                                ${escapeHtml(item.message || '応援してます！')}
-                            </p>
-                            <div class="text-[11px] opacity-80 text-right font-semibold">
-                                ${escapeHtml(dateLabel)}
-                            </div>
+                            <p class="text-sm font-medium break-words whitespace-pre-line">${escapeHtml(item.message || '応援しています！')}</p>
+                            <div class="text-[11px] opacity-80 text-right font-semibold">${escapeHtml(dateLabel)}</div>
                         </div>
                     </article>
                 `;
             }).join('');
         };
 
-        // 紙吹雪演出
         const launchConfetti = () => {
             const colors = ['#09090b', '#e11d48', '#f59e0b', '#10b981', '#2563eb'];
             for (let i = 0; i < 24; i++) {
@@ -832,25 +792,22 @@
                 piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
                 piece.style.animationDelay = `${Math.random() * 0.25}s`;
                 document.body.appendChild(piece);
-
-                setTimeout(() => {
-                    piece.remove();
-                }, 3200);
+                setTimeout(() => piece.remove(), 3200);
             }
         };
 
-        // 神経衰弱ミニゲーム（4×4・数字1〜8が最初から見える状態で8ペア揃える）
+        // 神経衰弱ミニゲーム（4×4・数字1〜8が最初から見える）
         let memoryCards = [];
         let selectedCardIndices = [];
         let isCheckingPair = false;
         let savedFormDraft = null;
+
         const initMemoryGame = () => {
             const pairs = [];
             for (let num = 1; num <= 8; num++) {
                 pairs.push({ id: `${num}-a`, value: num, matched: false });
                 pairs.push({ id: `${num}-b`, value: num, matched: false });
             }
-            // フィッシャー・イェーツシャッフル
             for (let i = pairs.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
@@ -858,56 +815,35 @@
             memoryCards = pairs;
             selectedCardIndices = [];
             isCheckingPair = false;
-            if (memoryStatusMsg) {
-                memoryStatusMsg.textContent = '同じ数字のカードを2枚クリックしてください';
-            }
+            if (memoryStatusMsg) memoryStatusMsg.textContent = '同じ数字のカードを2枚クリックしてください';
             renderMemoryGrid();
         };
 
         const renderMemoryGrid = () => {
             if (!memoryGrid) return;
             const matchedPairs = memoryCards.filter(c => c.matched).length / 2;
-            if (memoryMatchedCount) {
-                memoryMatchedCount.textContent = String(matchedPairs);
-            }
+            if (memoryMatchedCount) memoryMatchedCount.textContent = String(matchedPairs);
 
             memoryGrid.innerHTML = memoryCards.map((card, index) => {
                 const isSelected = selectedCardIndices.includes(index);
                 let cardStyle = 'bg-white hover:bg-zinc-100 text-zinc-950 border-zinc-300 shadow-sm';
-                if (card.matched) {
-                    cardStyle = 'bg-zinc-950 text-emerald-300 border-zinc-950 opacity-85 cursor-default';
-                } else if (isSelected) {
-                    cardStyle = 'bg-zinc-800 text-white border-zinc-950 ring-2 ring-zinc-950/30';
-                }
-
-                return `
-                    <button
-                        type="button"
-                        data-index="${index}"
-                        class="h-14 rounded-2xl border text-lg font-black transition-all flex items-center justify-center select-none ${cardStyle}"
-                    >
-                        ${card.value}
-                    </button>
-                `;
+                if (card.matched) cardStyle = 'bg-zinc-950 text-emerald-300 border-zinc-950 opacity-85 cursor-default';
+                else if (isSelected) cardStyle = 'bg-zinc-800 text-white border-zinc-950 ring-2 ring-zinc-950/30';
+                return `<button type="button" data-index="${index}" class="h-14 rounded-2xl border text-lg font-black transition-all flex items-center justify-center select-none ${cardStyle}">${card.value}</button>`;
             }).join('');
 
             memoryGrid.querySelectorAll('button[data-index]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const idx = Number(btn.getAttribute('data-index'));
-                    handleMemoryCardClick(idx);
-                });
+                btn.addEventListener('click', () => handleMemoryCardClick(Number(btn.getAttribute('data-index'))));
             });
         };
 
         const handleMemoryCardClick = (index) => {
             if (isCheckingPair) return;
             const card = memoryCards[index];
-            if (!card || card.matched) return;
-            if (selectedCardIndices.includes(index)) return;
+            if (!card || card.matched || selectedCardIndices.includes(index)) return;
 
             selectedCardIndices.push(index);
             renderMemoryGrid();
-
             if (selectedCardIndices.length < 2) return;
 
             const [firstIdx, secondIdx] = selectedCardIndices;
@@ -920,35 +856,28 @@
                 selectedCardIndices = [];
                 renderMemoryGrid();
 
-                const allMatched = memoryCards.every(c => c.matched);
-                if (allMatched) {
+                if (memoryCards.every(c => c.matched)) {
                     memoryClearCount += 1;
                     if (currentSendableAmount <= SAFE_DOUBLE_LIMIT) {
                         currentSendableAmount = currentSendableAmount * 2;
                     }
+                    saveProgress(currentSendableAmount, memoryClearCount);
                     syncSendableAmountUI();
-                    // 神経衰弱クリア前に保持していた入力内容を維持・復元
                     if (savedFormDraft) {
                         if (oshiNameInput) oshiNameInput.value = savedFormDraft.oshi;
                         if (senderNameInput) senderNameInput.value = savedFormDraft.sender;
                         if (scMessageInput) scMessageInput.value = savedFormDraft.message;
                         updateLivePreview();
                     }
-                    if (memoryStatusMsg) {
-                        memoryStatusMsg.textContent = `クリア！送れる金額が ${formatYenAmount(currentSendableAmount)} になりました！`;
-                    }
+                    if (memoryStatusMsg) memoryStatusMsg.textContent = `クリア！送れる金額が ${formatYenAmount(currentSendableAmount)} になりました！`;
                     launchConfetti();
-                    setTimeout(() => {
-                        closeMinigameModal();
-                    }, 750);
+                    setTimeout(() => closeMinigameModal(), 750);
                 } else if (memoryStatusMsg) {
                     memoryStatusMsg.textContent = `数字「${firstCard.value}」のペアを揃えました！`;
                 }
             } else {
                 isCheckingPair = true;
-                if (memoryStatusMsg) {
-                    memoryStatusMsg.textContent = '数字が異なります。もう一度選んでください。';
-                }
+                if (memoryStatusMsg) memoryStatusMsg.textContent = '数字が異なります。もう一度選んでください。';
                 setTimeout(() => {
                     selectedCardIndices = [];
                     isCheckingPair = false;
@@ -962,7 +891,6 @@
                 syncSendableAmountUI();
                 return;
             }
-            // モーダルを開く時点の入力内容を退避してクリア後も維持できるようにする
             savedFormDraft = {
                 oshi: oshiNameInput ? oshiNameInput.value : '',
                 sender: senderNameInput ? senderNameInput.value : '',
@@ -977,7 +905,6 @@
         };
 
         const closeMinigameModal = () => {
-            // 閉じたあとも入力内容が消えないよう最新状態を反映
             if (savedFormDraft) {
                 if (oshiNameInput && oshiNameInput.value === '') oshiNameInput.value = savedFormDraft.oshi;
                 if (senderNameInput && senderNameInput.value === '') senderNameInput.value = savedFormDraft.sender;
@@ -990,20 +917,14 @@
             }
         };
 
-        // サンクスモーダル表示
         const openThanksModal = (payload) => {
             const style = getSuperChatStyle(payload.amount);
-            if (thanksCardHeader) {
-                thanksCardHeader.className = `px-4 py-2.5 flex items-center justify-between ${style.headerClass}`;
-            }
-            if (thanksCardBody) {
-                thanksCardBody.className = `px-4 py-3 text-sm font-medium break-words ${style.bodyClass}`;
-            }
+            if (thanksCardHeader) thanksCardHeader.className = `px-4 py-2.5 flex items-center justify-between ${style.headerClass}`;
+            if (thanksCardBody) thanksCardBody.className = `px-4 py-3 text-sm font-medium break-words ${style.bodyClass}`;
             if (thanksCardOshi) thanksCardOshi.textContent = `推し：${payload.oshi}`;
             if (thanksCardSender) thanksCardSender.textContent = payload.sender;
             if (thanksCardAmount) thanksCardAmount.textContent = formatYenAmount(payload.amount);
             if (thanksCardBody) thanksCardBody.textContent = payload.message || '応援ありがとう！';
-
             if (thanksModal) {
                 thanksModal.classList.remove('hidden');
                 thanksModal.classList.add('flex');
@@ -1017,11 +938,9 @@
             }
         };
 
-        // ステータスバナー更新
         const setSyncBanner = (state, message) => {
             if (!syncStatusBanner || !syncStatusDot || !syncStatusText) return;
             syncStatusText.textContent = message;
-
             if (state === 'online') {
                 syncStatusBanner.className = 'w-full bg-zinc-950 text-white border-b border-zinc-800 transition-colors duration-200';
                 syncStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
@@ -1034,63 +953,102 @@
             }
         };
 
-        // Firestore リアルタイム接続（ページ起動と同時に接続）
-        let db = null;
+        // Firestore + Realtime Database の両方へ接続して、元のサイトで使っていたDB側と自動同期
         let messagesColRef = null;
+        let rtdbListRef = null;
+
+        const refreshMergedData = () => {
+            const localRows = loadLocalSuperchats();
+            superchats = mergeSuperchats(firestoreRows, rtdbRows, localRows);
+            saveLocalSuperchats(superchats);
+            if (syncCountBadge) syncCountBadge.textContent = `${superchats.length}件`;
+            updateOshiFilterOptions();
+            renderRanking();
+            renderTimeline();
+        };
 
         const initRealtimeSync = () => {
+            superchats = loadLocalSuperchats();
+            refreshMergedData();
+            setSyncBanner('connecting', 'オンラインデータベースへ接続中...');
+
+            const timeoutId = setTimeout(() => {
+                if (!hasActiveCloudSource) {
+                    setSyncBanner('error', 'オンライン接続がタイムアウトしました（ローカル保存で継続中）');
+                }
+            }, 6000);
+
             try {
                 const app = initializeApp(EMBEDDED_FIREBASE_CONFIG);
-                db = getFirestore(app);
-                messagesColRef = collection(db, 'superchat_rooms', DEFAULT_CONFIG.roomId, 'superchats');
 
-                onSnapshot(
-                    messagesColRef,
-                    (snapshot) => {
+                // 1) Realtime Database 接続（元のサイトが RTDB を使っていた場合も即座に同期）
+                try {
+                    const rtdb = getDatabase(app, EMBEDDED_FIREBASE_CONFIG.databaseURL);
+                    rtdbListRef = ref(rtdb, `superchat_rooms/${DEFAULT_CONFIG.roomId}/superchats`);
+                    onValue(rtdbListRef, (snap) => {
+                        const rows = [];
+                        snap.forEach((child) => {
+                            const data = child.val() || {};
+                            if (data.oshi) {
+                                rows.push({
+                                    id: `rtdb-${child.key}`,
+                                    oshi: String(data.oshi || '').trim(),
+                                    sender: String(data.sender || 'ゲスト').trim() || 'ゲスト',
+                                    amount: Number(data.amount) || 0,
+                                    message: String(data.message || '').trim(),
+                                    timestamp: Number(data.timestamp) || 0
+                                });
+                            }
+                        });
+                        rtdbRows = rows;
+                        hasActiveCloudSource = true;
+                        clearTimeout(timeoutId);
+                        setSyncBanner('online', 'オンライン共有中（Realtime DB 同期）');
+                        refreshMergedData();
+                    }, (err) => {
+                        console.warn('RTDB error:', err);
+                    });
+                } catch (rtdbInitErr) {
+                    console.warn('RTDB init skipped:', rtdbInitErr);
+                }
+
+                // 2) Firestore 接続
+                try {
+                    const db = getFirestore(app);
+                    messagesColRef = collection(db, 'superchat_rooms', DEFAULT_CONFIG.roomId, 'superchats');
+                    onSnapshot(messagesColRef, (snapshot) => {
                         const rows = [];
                         snapshot.forEach((docSnap) => {
                             const data = docSnap.data() || {};
-                            rows.push({
-                                id: docSnap.id,
-                                oshi: String(data.oshi || '').trim(),
-                                sender: String(data.sender || '匿名').trim() || '匿名',
-                                amount: Number(data.amount) || 0,
-                                message: String(data.message || '').trim(),
-                                timestamp: Number(data.timestamp) || 0
-                            });
+                            if (data.oshi) {
+                                rows.push({
+                                    id: `fs-${docSnap.id}`,
+                                    oshi: String(data.oshi || '').trim(),
+                                    sender: String(data.sender || 'ゲスト').trim() || 'ゲスト',
+                                    amount: Number(data.amount) || 0,
+                                    message: String(data.message || '').trim(),
+                                    timestamp: Number(data.timestamp) || 0
+                                });
+                            }
                         });
-
-                        rows.sort((a, b) => b.timestamp - a.timestamp);
-                        superchats = rows;
-                        isOnlineConnected = true;
-
-                        if (syncCountBadge) {
-                            syncCountBadge.textContent = `${superchats.length}件`;
-                        }
+                        firestoreRows = rows;
+                        hasActiveCloudSource = true;
+                        clearTimeout(timeoutId);
                         setSyncBanner('online', 'オンライン共有中（リアルタイム同期）');
-                        updateOshiFilterOptions();
-                        renderRanking();
-                        renderTimeline();
-                    },
-                    (err) => {
-                        console.error('Firestore snapshot error:', err);
-                        isOnlineConnected = false;
-                        const code = err?.code ? ` (${err.code})` : '';
-                        setSyncBanner('error', `オンライン接続エラー${code} — Firebaseのルール公開状態をご確認ください`);
-                        renderRanking();
-                        renderTimeline();
-                    }
-                );
+                        refreshMergedData();
+                    }, (err) => {
+                        console.warn('Firestore snapshot error:', err);
+                    });
+                } catch (fsInitErr) {
+                    console.warn('Firestore init skipped:', fsInitErr);
+                }
             } catch (err) {
+                clearTimeout(timeoutId);
                 console.error('Firebase init error:', err);
-                isOnlineConnected = false;
-                setSyncBanner('error', 'オンライン初期化エラー — 設定を確認してください');
-                renderRanking();
-                renderTimeline();
+                setSyncBanner('error', 'オンライン初期化エラー（ローカル保存で継続中）');
             }
         };
 
-        // スパチャ送信処理
         const sendSuperChatToFirestore = async (e) => {
             e.preventDefault();
             if (formErrorMsg) {
@@ -1100,8 +1058,8 @@
 
             const now = Date.now();
             const oshi = (oshiNameInput?.value || '').trim();
-            const sender = (senderNameInput?.value || '').trim() || '匿名';
-            const message = (scMessageInput?.value || '').trim() || '応援してます！';
+            const sender = (senderNameInput?.value || '').trim() || 'ゲスト';
+            const message = (scMessageInput?.value || '').trim() || '応援しています！';
             const amount = Number(currentSendableAmount);
 
             if (!oshi) {
@@ -1113,13 +1071,8 @@
                 return;
             }
 
-            if (!messagesColRef) {
-                if (formErrorMsg) {
-                    formErrorMsg.textContent = 'オンラインデータベースに接続できていません。';
-                    formErrorMsg.classList.remove('hidden');
-                }
-                return;
-            }
+            const payload = { oshi, sender, amount, message, timestamp: now };
+            const localEntry = { id: `local-${now}-${Math.random().toString(36).slice(2, 7)}`, ...payload };
 
             try {
                 if (submitScBtn) {
@@ -1127,27 +1080,24 @@
                     submitScBtn.innerHTML = '<span>送信中...</span>';
                 }
 
-                const payload = {
-                    oshi,
-                    sender,
-                    amount,
-                    message,
-                    timestamp: now
-                };
+                saveLocalSuperchats(mergeSuperchats([localEntry], loadLocalSuperchats()));
+                refreshMergedData();
 
-                await addDoc(messagesColRef, payload);
-
-                if (scMessageInput) {
-                    scMessageInput.value = '';
+                const tasks = [];
+                if (rtdbListRef) tasks.push(push(rtdbListRef, payload));
+                if (messagesColRef) tasks.push(addDoc(messagesColRef, payload));
+                if (tasks.length > 0) {
+                    await Promise.allSettled(tasks);
                 }
+
+                if (scMessageInput) scMessageInput.value = '';
                 updateLivePreview();
                 launchConfetti();
                 openThanksModal(payload);
             } catch (err) {
                 console.error('Failed to send superchat:', err);
-                const code = err?.code ? ` (${err.code})` : '';
                 if (formErrorMsg) {
-                    formErrorMsg.textContent = `送信に失敗しました${code}。Firestoreのルールをご確認ください。`;
+                    formErrorMsg.textContent = '送信処理中にエラーが発生しました。';
                     formErrorMsg.classList.remove('hidden');
                 }
             } finally {
@@ -1158,7 +1108,6 @@
             }
         };
 
-        // イベントリスナー登録
         oshiNameInput?.addEventListener('input', updateLivePreview);
         senderNameInput?.addEventListener('input', updateLivePreview);
         scMessageInput?.addEventListener('input', updateLivePreview);
@@ -1177,7 +1126,6 @@
             if (e.target === thanksModal) closeThanksModal();
         });
 
-        // 初期表示とオンライン接続開始
         syncSendableAmountUI();
         initRealtimeSync();
     </script>
