@@ -417,18 +417,11 @@
 
     <script type="module">
         import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import {
             getFirestore,
             collection,
             addDoc,
-            onSnapshot,
-            query,
-            orderBy,
-            limit,
-            doc,
-            setDoc,
-            increment
+            onSnapshot
         } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         // ストレージキー（オフライン時フォールバック用）
@@ -619,7 +612,7 @@
             isOnlineConnected = false;
         }
 
-        async function startFirestoreSync() {
+        function startFirestoreSync() {
             stopFirestoreListener();
             updateConnectionUI('オンライン共有に接続中...');
 
@@ -627,23 +620,15 @@
                 const appName = `oshi-superchat-${activeRoomId}`;
                 const existingApp = getApps().find(a => a.name === appName);
                 const app = existingApp ? getApp(appName) : initializeApp(EMBEDDED_FIREBASE_CONFIG, appName);
-                const auth = getAuth(app);
 
-                try {
-                    await signInAnonymously(auth);
-                } catch (authErr) {
-                    // 匿名認証が無効でもルール次第で読書きできるケースを考慮して続行
-                }
-
+                // 認証の待機なしで即座にFirestoreへ接続（高速化）
                 const db = getFirestore(app);
                 currentFirestore = db;
 
-                const roomDocRef = doc(db, 'superchat_rooms', activeRoomId);
                 const messagesColRef = collection(db, 'superchat_rooms', activeRoomId, 'superchats');
-                const q = query(messagesColRef, orderBy('timestamp', 'desc'), limit(200));
 
                 unsubscribeMessages = onSnapshot(
-                    q,
+                    messagesColRef,
                     (snapshot) => {
                         isOnlineConnected = true;
                         const remoteList = [];
@@ -659,29 +644,24 @@
                             });
                         });
 
-                        if (remoteList.length === 0) {
-                            setDoc(roomDocRef, { updatedAt: Date.now(), roomId: activeRoomId }, { merge: true }).catch(() => {});
-                        }
+                        // 新しい順に並び替えて最大200件を表示（高速・インデックス不要）
+                        remoteList.sort((a, b) => b.timestamp - a.timestamp);
+                        messages = remoteList.slice(0, 200);
 
-                        messages = remoteList;
                         renderRanking();
                         renderTimeline();
                         updateConnectionUI();
                     },
                     (err) => {
+                        console.error('Firestore read error:', err);
                         isOnlineConnected = false;
-                        messages = loadMessages();
-                        renderRanking();
-                        renderTimeline();
-                        updateConnectionUI('再接続待機中（一時的にローカル表示しています）');
+                        updateConnectionUI(`接続エラー（${err.code || 'ルールを確認してください'}）`);
                     }
                 );
             } catch (initErr) {
+                console.error('Firestore init error:', initErr);
                 isOnlineConnected = false;
-                messages = loadMessages();
-                renderRanking();
-                renderTimeline();
-                updateConnectionUI('再接続待機中（一時的にローカル表示しています）');
+                updateConnectionUI('接続エラー（設定を確認してください）');
             }
         }
 
@@ -891,25 +871,15 @@
                         storage: STORAGE_MODE
                     });
 
-                    // 推しごとの集計ドキュメント（セキュリティルールで拒否されても無視して続行）
-                    const oshiDocId = encodeURIComponent(newItem.oshi);
-                    const oshiTotalRef = doc(currentFirestore, 'superchat_rooms', activeRoomId, 'oshiTotals', oshiDocId);
-                    await setDoc(oshiTotalRef, {
-                        oshi: newItem.oshi,
-                        totalAmount: increment(newItem.amount),
-                        count: increment(1),
-                        updatedAt: Date.now()
-                    }, { merge: true }).catch(() => {});
-
                     isOnlineConnected = true;
                     updateConnectionUI();
                 } catch (writeErr) {
+                    console.error('Firestore write error:', writeErr);
                     isOnlineConnected = false;
-                    messages.unshift(newItem);
-                    saveMessages(messages);
-                    renderRanking();
-                    renderTimeline();
-                    updateConnectionUI('オフラインのため一時的にこの端末に保存しました');
+                    formErrorEl.textContent = `オンライン送信に失敗しました（${writeErr.code || 'エラー'}）`;
+                    formErrorEl.classList.remove('hidden');
+                    updateConnectionUI(`送信エラー（${writeErr.code || 'ルールを確認してください'}）`);
+                    return;
                 }
             } else {
                 messages.unshift(newItem);
